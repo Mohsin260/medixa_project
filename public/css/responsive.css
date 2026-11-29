@@ -763,7 +763,6 @@ Version      : 1.0
     }
     /*home-2*/
     .home-2-feature-item-tab-control .fi-tab li.active a {
-        ;
         font-size: 12px;
         font-weight: 400;
     }
@@ -860,7 +859,8 @@ Version      : 1.0
         display: block;
         float: none;
         font-size: 16px;
-        f margin-top: 15px;
+        font-weight: 400;
+        margin-top: 15px;
     }
     .product-tab-content {
         width: 100%;
@@ -1068,5 +1068,137 @@ Version      : 1.0
     .special-offer .timer-area .cdown p {
         font-size: 9px !important;
         line-height: 11px !important;
+    }
+}
+
+/* Hero product slider responsive layout */
+@media only screen and (min-width: 768px) and (max-width: 1024px) {
+    .hero-product-image img {
+        width: 100%;
+    }
+    .hero-product-controls button:first-child {
+        left: 20px;
+        right: auto;
+    }
+    .hero-product-controls button:last-child {
+        left: auto;
+        right: 20px;
+    }
+}
+
+@media only screen and (max-width: 767px) {
+    .hero-product-image {
+        height: auto;
+        min-height: 300px;
+    }
+    .hero-product-image img {
+        max-height: none;
+        width: 100%;
+    }
+    .home1-slider-container .slide1-text .cap-readmore {
+        text-align: center;
+    }
+    .hero-product-controls button {
+        top: 370px;
+    }
+    .hero-product-controls button:first-child {
+        left: calc(50% - 41px);
+    }
+    .hero-product-controls button:last-child {
+        left: calc(50% + 5px);
+        right: auto;
+    }
+}
+
+.banner2-right .b2r-item3,
+.banner2-right .b2r-item4 {
+    margin-top: 30px;
+}
+
+@media only screen and (max-width: 760px) {
+    .hero-product-controls button {
+        top: 450px;
+    }
+}
+
+@media only screen and (max-width: 1024px) {
+    .hero-product-image {
+        display: none !important;
+    }
+    .hero-product-slide > .container > .row > .col-md-7 {
+        float: none;
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+@media only screen and (min-width: 768px) and (max-width: 1024px) {
+    .hero-product-slide > .container {
+        width: calc(100% - 120px);
+    }
+}
+
+@media only screen and (min-width: 768px) and (max-width: 991px) {
+    .top-banner-area > .container > .row,
+    .featured-item-area .fi-row > .row,
+    .top-sale-trend-area > .container > .row,
+    .feature-post-area .feature-post-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .top-banner-area > .container > .row::before,
+    .top-banner-area > .container > .row::after,
+    .featured-item-area .fi-row > .row::before,
+    .featured-item-area .fi-row > .row::after,
+    .top-sale-trend-area > .container > .row::before,
+    .top-sale-trend-area > .container > .row::after {
+        display: none;
+    }
+}
+
+@media only screen and (max-width: 639px) {
+    .special-offer-area > div {
+        justify-content: center;
+    }
+    .special-offer-area > div > div:first-child {
+        justify-content: center;
+    }
+}
+
+.hero-product-controls-mobile {
+    display: none;
+}
+
+@media only screen and (max-width: 767px) {
+    .home1-slider-container .slide1-text {
+        text-align: center;
+    }
+    .home1-slider-container .slide1-text .cap-outer-text {
+        left: auto;
+        margin-top: 12px;
+        position: static;
+        top: auto;
+        transform: none;
+    }
+    .hero-product-controls-desktop {
+        display: none;
+    }
+    .hero-product-controls-mobile {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-bottom: 16px;
+    }
+    .hero-product-controls-mobile button {
+        bottom: auto;
+        left: auto;
+        position: static;
+        right: auto;
+        top: auto;
+        transform: none;
+    }
+    .home1-slider-container .slide1-text .cap-details {
+        margin-bottom: 16px;
     }
 }

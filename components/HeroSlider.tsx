@@ -21,6 +21,25 @@ export default function HeroSlider() {
     return () => window.clearInterval(timer);
   }, [slides.length]);
 
+  const renderControls = (placement: 'desktop' | 'mobile') => (
+    <div className={`hero-product-controls hero-product-controls-${placement}`}>
+      <button
+        type="button"
+        aria-label="Previous product"
+        onClick={() => setActiveIndex((index) => (index - 1 + slides.length) % slides.length)}
+      >
+        <i className="fa fa-chevron-left" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        aria-label="Next product"
+        onClick={() => setActiveIndex((index) => (index + 1) % slides.length)}
+      >
+        <i className="fa fa-chevron-right" aria-hidden="true" />
+      </button>
+    </div>
+  );
+
   return (
     <div className="home1-slider-container">
       {activeSlide && (
@@ -39,6 +58,7 @@ export default function HeroSlider() {
                     <div className="cap-details animated bounceInRight">
                       <p>{activeSlide.description}</p>
                     </div>
+                    {slides.length > 1 && renderControls('mobile')}
                     <div className="cap-readmore animated bounceInUp">
                       <a className="hvr-bs" href={`/products/${activeSlide.slug}`}>
                         View Collection
@@ -60,22 +80,7 @@ export default function HeroSlider() {
             </div>
           </div>
           {slides.length > 1 && (
-            <div className="hero-product-controls">
-              <button
-                type="button"
-                aria-label="Previous product"
-                onClick={() => setActiveIndex((index) => (index - 1 + slides.length) % slides.length)}
-              >
-                <i className="fa fa-chevron-left" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next product"
-                onClick={() => setActiveIndex((index) => (index + 1) % slides.length)}
-              >
-                <i className="fa fa-chevron-right" aria-hidden="true" />
-              </button>
-            </div>
+            renderControls('desktop')
           )}
         </div>
       )}

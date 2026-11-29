@@ -27,11 +27,11 @@ export default function SpecialOffer() {
         {/* Left Column: Entirely filled with light background & all text info */}
         <div
           style={{
-            flex: '1 1 50%',
+            flex: '1 1 42%',
             minWidth: 320,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
+            justifyContent: 'right',
             padding: '60px 40px',
             backgroundColor: '#f1f0f6',
           }}
