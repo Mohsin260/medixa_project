@@ -12,12 +12,12 @@ interface TrendItem {
 
 const topRated: TrendItem[] = [
   { slug: 'regal-round-neck-male-medical-scrubs-pakistan' },
-  { slug: 'muse-v-neck-female-medical-scrubs-pakistan' },
+  { slug: 'rebel-collar-neck-female-medical-scrubs-pakistan' },
 ];
 
 const onSale: TrendItem[] = [
   { slug: 'forte-v-neck-male-medical-scrubs-pakistan' },
-  { slug: 'rebel-collar-neck-female-medical-scrubs-pakistan' },
+  { slug: 'muse-v-neck-female-medical-scrubs-pakistan'},
 ];
 
 const trending: TrendItem[] = [
