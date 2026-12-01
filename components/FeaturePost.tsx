@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useProducts } from '@/lib/hooks/use-products';
 
 interface BlogPost {
   id: string;
@@ -15,6 +16,7 @@ interface BlogPost {
 
 export default function FeaturePost() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
+  const { data: products = [] } = useProducts();
 
   useEffect(() => {
     let ignore = false;
@@ -37,6 +39,18 @@ export default function FeaturePost() {
         typeof post.image === 'string' && post.image.trim().length > 0,
     )
     .slice(0, 3);
+  const bannerProduct = products[0];
+  const bannerExtraImage = bannerProduct?.images[1] || bannerProduct?.image || bannerProduct?.images[0];
+  const getPostImage = (post: BlogPost & { image: string }) => {
+    if (post.slug !== 'inside-our-karachi-medical-apparel-studio') return post.image;
+
+    const relatedProduct = products.find(
+      (product) => product.slug === 'rebel-collar-neck-female-medical-scrubs-pakistan',
+    );
+    return relatedProduct?.images.find(
+      (image) => image !== post.image && image !== bannerExtraImage,
+    ) ?? post.image;
+  };
 
   return (
     <div className="feature-post-area">
@@ -60,7 +74,7 @@ export default function FeaturePost() {
                     <a href={`/blog/${post.slug}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={post.image}
+                        src={getPostImage(post)}
                         alt={post.imageAlt || post.title}
                         style={{ width: '100%', height: 'auto', display: 'block' }}
                       />

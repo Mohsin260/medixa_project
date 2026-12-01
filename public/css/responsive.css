@@ -1121,6 +1121,19 @@ Version      : 1.0
     }
 }
 
+@media only screen and (max-width: 767px) {
+    .banner2-area .single-b2-item {
+        margin-bottom: 18px;
+    }
+    .banner2-area .banner2-right .b2r-item3,
+    .banner2-area .banner2-right .b2r-item4 {
+        margin-top: 20px;
+    }
+    .banner2-area .banner2-right .row > div:last-child .single-b2-item {
+        margin-bottom: 0;
+    }
+}
+
 @media only screen and (max-width: 1024px) {
     .hero-product-image {
         display: none !important;
@@ -1154,6 +1167,12 @@ Version      : 1.0
     .top-sale-trend-area > .container > .row::before,
     .top-sale-trend-area > .container > .row::after {
         display: none;
+    }
+}
+
+@media only screen and (max-width: 991px) {
+    .single-tst .single-tst-img a img {
+        height: 185px;
     }
 }
 

@@ -14,8 +14,11 @@ export default function Banner2() {
   const extraImage = primaryProduct?.images[1] || productImage(0);
 
   return (
-    <div className="banner2-area">
+    <section className="banner2-area" aria-labelledby="banner2-heading">
       <div className="container-fluid">
+        <div className="banner2-heading section-title text-center">
+          <h2 id="banner2-heading">Explore Our Collection</h2>
+        </div>
         <div className="row">
           <div className="col-md-6 col-sm-6 col-xs-12">
             <div className="banner2-left">
@@ -110,6 +113,6 @@ export default function Banner2() {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
