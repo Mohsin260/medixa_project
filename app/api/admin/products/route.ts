@@ -3,6 +3,7 @@ import { requireStaff } from '@/lib/auth/require-admin';
 import { db } from '@/lib/db';
 import { defaultProductColorRows, normalizeProductColors } from '@/lib/product-colors';
 import { ProductStatus } from '@/generated/prisma/client';
+import { getStorageImageUrl } from '@/lib/server/storage-images';
 
 export async function GET(request: NextRequest) {
   const authCheck = await requireStaff();
@@ -66,10 +67,10 @@ export async function GET(request: NextRequest) {
         rating: p.rating,
         reviewCount: p.reviewCount,
         status: p.status,
-        image: p.image,
+        image: getStorageImageUrl(p.image),
         images: p.images.map((img) => ({
           id: img.id,
-          url: img.url,
+          url: getStorageImageUrl(img.url),
           alt: img.alt,
           sortOrder: img.sortOrder,
         })),

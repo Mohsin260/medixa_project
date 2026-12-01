@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireStaff } from '@/lib/auth/require-admin';
 import { db } from '@/lib/db';
 import { ProductStatus } from '@/generated/prisma/client';
+import { getStorageImageUrl } from '@/lib/server/storage-images';
 
 export async function GET(request: NextRequest) {
   const authCheck = await requireStaff();
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest) {
       status: p.status,
       publishedAt: p.publishedAt ? p.publishedAt.toISOString() : null,
       createdAt: p.createdAt.toISOString(),
-      image: p.featuredMedia?.url || null,
+      image: p.featuredMedia?.url ? getStorageImageUrl(p.featuredMedia.url) : null,
       imageAlt: p.featuredMedia?.altText || p.title,
     }));
 

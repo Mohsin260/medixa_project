@@ -3,6 +3,7 @@ import { requireAdmin, requireStaff } from '@/lib/auth/require-admin';
 import { db } from '@/lib/db';
 import { normalizeProductColors } from '@/lib/product-colors';
 import { ProductStatus } from '@/generated/prisma/client';
+import { getStorageImageUrl } from '@/lib/server/storage-images';
 
 export async function GET(
   _request: NextRequest,
@@ -31,7 +32,20 @@ export async function GET(
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ product });
+    return NextResponse.json({
+      product: {
+        ...product,
+        image: getStorageImageUrl(product.image),
+        images: product.images.map((image) => ({
+          ...image,
+          url: getStorageImageUrl(image.url),
+        })),
+        colors: product.colors.map((color) => ({
+          ...color,
+          images: color.images.map(getStorageImageUrl),
+        })),
+      },
+    });
   } catch (err) {
     console.error('Fetch product by id error:', err);
     return NextResponse.json({ error: 'Failed to fetch product' }, { status: 500 });

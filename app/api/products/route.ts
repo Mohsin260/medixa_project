@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { getProductBySlug } from '@/lib/products';
 import { buildColorImages, getFeaturedImageColor } from '@/lib/server/products';
+import { getStorageImageUrl } from '@/lib/server/storage-images';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -62,6 +63,7 @@ export async function GET(request: NextRequest) {
         const finalImages = imageList.includes(featuredImage)
           ? [featuredImage, ...imageList.filter((url) => url !== featuredImage)]
           : [featuredImage, ...imageList].filter(Boolean);
+        const colorImages = buildColorImages(p.colors, getProductBySlug(p.slug), imageList);
 
         return {
           slug: p.slug,
@@ -75,10 +77,18 @@ export async function GET(request: NextRequest) {
           reviews: p.reviewCount || 0,
           badge: p.badge,
           sku: `${p.slug.toUpperCase()}-STD`,
-          image: featuredImage,
+          image: getStorageImageUrl(featuredImage),
           featuredColor: getFeaturedImageColor(featuredImage, p.colors),
-          images: finalImages.length > 0 ? finalImages : [featuredImage].filter(Boolean),
-          colorImages: buildColorImages(p.colors, getProductBySlug(p.slug), imageList),
+          images: (finalImages.length > 0 ? finalImages : [featuredImage].filter(Boolean))
+            .map(getStorageImageUrl),
+          colorImages: colorImages
+            ? Object.fromEntries(
+                Object.entries(colorImages).map(([color, urls]) => [
+                  color,
+                  urls.map(getStorageImageUrl),
+                ]),
+              )
+            : undefined,
           colors: p.colors.map((c) => ({ name: c.name, value: c.hex })),
           sizes: p.sizes.map((s) => s.name),
           description: p.description || '',

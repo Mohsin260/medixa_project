@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireStaff } from '@/lib/auth/require-admin';
-import { STORAGE_BUCKET, uploadObject, getObjectUrl } from '@/lib/storage';
+import { STORAGE_BUCKET, uploadObject } from '@/lib/storage';
+import { getStorageImageUrlForObject } from '@/lib/server/storage-images';
 import { db } from '@/lib/db';
 import fs from 'fs';
 import path from 'path';
@@ -36,11 +37,7 @@ export async function POST(request: Request) {
   try {
     // Attempt cloud storage first
     await uploadObject(key, bytes, file.type);
-    try {
-      publicUrl = await getObjectUrl(key, 86400 * 7); // 7 days valid signed URL or direct
-    } catch {
-      publicUrl = `/api/admin/objects/url?key=${encodeURIComponent(key)}`;
-    }
+    publicUrl = getStorageImageUrlForObject(key);
   } catch (storageErr) {
     console.warn('Cloud storage upload failed or not configured, falling back to local public/uploads:', storageErr);
     // Local storage fallback for seamless development & offline environments

@@ -3,8 +3,8 @@ import { neon } from 'files-sdk/neon';
 
 export const STORAGE_BUCKET = process.env.S3_BUCKET ?? 'assets';
 
-export function getStorage(): Files {
-  return new Files({ adapter: neon({ bucket: STORAGE_BUCKET }) });
+export function getStorage(bucket = STORAGE_BUCKET): Files {
+  return new Files({ adapter: neon({ bucket }) });
 }
 
 export async function uploadObject(
@@ -17,8 +17,12 @@ export async function uploadObject(
   return key;
 }
 
-export async function getObjectUrl(key: string, expiresIn = 3600): Promise<string> {
-  const files = getStorage();
+export async function getObjectUrl(
+  key: string,
+  expiresIn = 3600,
+  bucket = STORAGE_BUCKET,
+): Promise<string> {
+  const files = getStorage(bucket);
   return files.url(key, { expiresIn });
 }
 

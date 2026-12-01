@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import { getProductBySlug as fallbackGetProduct, type Product } from '@/lib/products';
+import { getStorageImageUrl } from '@/lib/server/storage-images';
 
 /**
  * Structural shape of a product row (with its relations) as returned by
@@ -88,6 +89,7 @@ export function mapStorefrontProduct(
   const finalImages = imageList.includes(featuredImage)
     ? [featuredImage, ...imageList.filter((url) => url !== featuredImage)]
     : [featuredImage, ...imageList].filter(Boolean);
+  const colorImages = buildColorImages(p.colors, fallback, imageList);
 
   return {
     slug: p.slug,
@@ -105,10 +107,18 @@ export function mapStorefrontProduct(
     reviews: p.reviewCount || fallback?.reviews || 0,
     badge: p.badge || fallback?.badge,
     sku: `${p.slug.toUpperCase()}-STD`,
-    image: featuredImage,
+    image: getStorageImageUrl(featuredImage),
     featuredColor: getFeaturedImageColor(featuredImage, p.colors),
-    images: finalImages.length > 0 ? finalImages : [featuredImage].filter(Boolean),
-    colorImages: buildColorImages(p.colors, fallback, imageList),
+    images: (finalImages.length > 0 ? finalImages : [featuredImage].filter(Boolean))
+      .map(getStorageImageUrl),
+    colorImages: colorImages
+      ? Object.fromEntries(
+          Object.entries(colorImages).map(([color, urls]) => [
+            color,
+            urls.map(getStorageImageUrl),
+          ]),
+        )
+      : undefined,
     colors:
       p.colors.length > 0
         ? p.colors.map((c) => ({ name: c.name, value: c.hex }))
@@ -157,7 +167,8 @@ export async function getStorefrontFeaturedProductImage(): Promise<string | unde
       select: { image: true, images: { select: { url: true }, orderBy: { sortOrder: 'asc' } } },
     });
 
-    return product?.image || product?.images[0]?.url;
+    const image = product?.image || product?.images[0]?.url;
+    return image ? getStorageImageUrl(image) : undefined;
   } catch (err) {
     console.error('getStorefrontFeaturedProductImage db fetch error:', err);
     return undefined;

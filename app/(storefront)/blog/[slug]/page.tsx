@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { db } from '@/lib/db';
+import { getStorageImageUrl } from '@/lib/server/storage-images';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -30,7 +31,9 @@ export default async function SingleBlogPage({ params }: Props) {
   const body = post?.body || 'Medical uniforms must balance strict sterilization requirements with ergonomic mobility. Medixa scrubs utilize a specialized poly-rayon-spandex blend that delivers lasting color fastness and breathable comfort throughout extended hospital rotations.';
   const excerpt = post?.excerpt || 'Discover why fabric engineering matters for Pakistan healthcare professionals.';
   const dateStr = post?.createdAt ? new Date(post.createdAt).toLocaleDateString('en-PK', { month: 'long', day: 'numeric', year: 'numeric' }) : 'November 2026';
-  const featuredImage = post?.featuredMedia?.url || '';
+  const featuredImage = post?.featuredMedia?.url
+    ? getStorageImageUrl(post.featuredMedia.url)
+    : '';
 
   return (
     <>

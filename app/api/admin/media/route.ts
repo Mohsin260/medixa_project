@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireStaff } from '@/lib/auth/require-admin';
 import { db } from '@/lib/db';
+import { getStorageImageUrl } from '@/lib/server/storage-images';
 
 export async function GET(request: NextRequest) {
   const authCheck = await requireStaff();
@@ -26,7 +27,9 @@ export async function GET(request: NextRequest) {
       take: 100,
     });
 
-    return NextResponse.json({ media: items });
+    return NextResponse.json({
+      media: items.map((item) => ({ ...item, url: getStorageImageUrl(item.url) })),
+    });
   } catch (err) {
     console.error('Failed to list media:', err);
     return NextResponse.json({ error: 'Failed to fetch media assets' }, { status: 500 });

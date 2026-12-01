@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthSession } from '@/lib/auth/server';
 import { db } from '@/lib/db';
 import { connection } from 'next/server';
+import { getStorageImageUrl } from '@/lib/server/storage-images';
 
 export async function GET() {
   await connection();
@@ -76,7 +77,7 @@ export async function GET() {
         sku: it.sku,
         size: it.size,
         color: it.color,
-        image: it.image,
+        image: it.image ? getStorageImageUrl(it.image) : null,
         price: Number(it.price),
         quantity: it.quantity,
       })),
