@@ -29,6 +29,15 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## Payments (JazzCash)
+
+The storefront supports JazzCash Hosted Checkout alongside Bank Deposit and Cash on Delivery.
+
+- Client credential request: [`docs/jazzcash/CLIENT-CREDENTIALS-CHECKLIST.md`](docs/jazzcash/CLIENT-CREDENTIALS-CHECKLIST.md)
+- Integration and operations guide: [`docs/jazzcash/INTEGRATION-GUIDE.md`](docs/jazzcash/INTEGRATION-GUIDE.md)
+
+JazzCash stays disabled (with a clear checkout notice) until the three server credentials are configured.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

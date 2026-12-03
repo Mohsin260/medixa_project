@@ -18,10 +18,51 @@ const PAKISTAN_PROVINCES = [
 
 const STORAGE_KEY = 'medixa_checkout_data_v2';
 
+type JazzCashAvailability = {
+  configured: boolean;
+  enabled: boolean;
+  mode: 'sandbox' | 'live';
+};
+
+/**
+ * Starts a normal browser POST navigation. Used for the JazzCash hand-off so
+ * the gateway password is never handled by client-side application code.
+ */
+function submitHiddenForm(action: string, fields: Record<string, string>) {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = action;
+  form.acceptCharset = 'UTF-8';
+  form.style.display = 'none';
+
+  for (const [name, value] of Object.entries(fields)) {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
+  }
+
+  document.body.appendChild(form);
+  form.submit();
+}
+
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
   const deliveryFee = subtotal >= 10000 || subtotal === 0 ? 0 : 250;
   const total = subtotal + deliveryFee;
+
+  // Payment states: 'BANK_DEPOSIT' (default on medixa.pk) | 'COD' | 'JAZZCASH'
+  const [paymentMethod, setPaymentMethod] = useState<'BANK_DEPOSIT' | 'COD' | 'JAZZCASH'>('BANK_DEPOSIT');
+
+  // JazzCash readiness + gateway hand-off state
+  const [jazzcashAvailability, setJazzcashAvailability] = useState<JazzCashAvailability | null>(null);
+  const [redirectingToGateway, setRedirectingToGateway] = useState(false);
+
+  const jazzCashUnavailable =
+    paymentMethod === 'JAZZCASH' &&
+    jazzcashAvailability !== null &&
+    (!jazzcashAvailability.configured || !jazzcashAvailability.enabled);
 
   // Form states
   const [email, setEmail] = useState('');
@@ -36,9 +77,6 @@ export default function CheckoutPage() {
   const [phone, setPhone] = useState('');
   const [saveInfo, setSaveInfo] = useState(true);
   const [whatsappOffers, setWhatsappOffers] = useState(true);
-
-  // Payment states: 'BANK_DEPOSIT' (default on medixa.pk) | 'COD' | 'JAZZCASH'
-  const [paymentMethod, setPaymentMethod] = useState<'BANK_DEPOSIT' | 'COD' | 'JAZZCASH'>('BANK_DEPOSIT');
 
   // Billing address state: 'same' | 'different'
   const [billingSame, setBillingSame] = useState(true);
@@ -123,6 +161,23 @@ export default function CheckoutPage() {
       .catch(() => {});
   }, []);
 
+  // Check whether the JazzCash merchant credentials are live. This is a
+  // secret-free readiness endpoint; if it is unavailable we let the order API
+  // produce the authoritative error instead of hiding the option silently.
+  useEffect(() => {
+    fetch('/api/payments/jazzcash/status', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setJazzcashAvailability({
+          configured: Boolean(data.configured),
+          enabled: data.enabled !== false,
+          mode: data.mode === 'live' ? 'live' : 'sandbox',
+        });
+      })
+      .catch(() => {});
+  }, []);
+
   const handleCopyBank = () => {
     const text = `Account Title: Medixa Essentials\nBank: MEEZAN BANK\nIBAN: PK14MEZN0003200115070230\nWhatsApp: +92 343 5114065`;
     navigator.clipboard?.writeText(text);
@@ -135,6 +190,13 @@ export default function CheckoutPage() {
 
     if (!items.length) {
       setError('Your shopping cart is empty.');
+      return;
+    }
+
+    if (jazzCashUnavailable) {
+      setError(
+        'JazzCash online payments are not live yet. Please choose Bank Deposit or Cash on Delivery.',
+      );
       return;
     }
 
@@ -222,6 +284,27 @@ export default function CheckoutPage() {
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || 'Failed to complete order. Please try again.');
+      }
+
+      if (paymentMethod === 'JAZZCASH') {
+        if (!data.paymentToken) {
+          throw new Error(
+            'Online payment could not be started because the payment session is unavailable. Your order was not charged.',
+          );
+        }
+
+        // The order now exists on the server. Empty the cart before leaving so a
+        // customer who returns to the storefront does not accidentally reorder.
+        clearCart();
+        setRedirectingToGateway(true);
+
+        // A native form POST keeps the signed gateway fields out of client-side
+        // routing code and lets the browser follow JazzCash's 200 HTML response.
+        submitHiddenForm('/api/payments/jazzcash/initiate', {
+          orderNumber: String(data.orderNumber),
+          paymentToken: String(data.paymentToken),
+        });
+        return;
       }
 
       setOrderNumber(data.orderNumber);
@@ -858,7 +941,7 @@ export default function CheckoutPage() {
                         className={styles.paymentRadio}
                       />
                       <label htmlFor="pay-jazzcash" className={styles.paymentLabelText}>
-                        Jazz Cash
+                        JazzCash (Wallet, Card &amp; Voucher)
                       </label>
                     </div>
                     <div className={styles.paymentIcons}>
@@ -868,14 +951,44 @@ export default function CheckoutPage() {
 
                   {paymentMethod === 'JAZZCASH' && (
                     <div className={styles.paymentCollapse}>
-                      <p style={{ margin: '0 0 8px' }}>
-                        Please transfer to JazzCash Account:{' '}
-                        <strong style={{ color: '#052263' }}>0343 5114065</strong> (Title:{' '}
-                        <strong>Medixa Essentials</strong>).
-                      </p>
-                      <p style={{ margin: 0, fontSize: 12, color: '#6b7280' }}>
-                        Kindly send the payment confirmation screenshot on WhatsApp (+92 343 5114065).
-                      </p>
+                      {jazzcashAvailability === null ? (
+                        <p style={{ margin: 0 }}>Checking JazzCash availability…</p>
+                      ) : jazzcashAvailability.configured && jazzcashAvailability.enabled ? (
+                        <>
+                          <p style={{ margin: '0 0 8px' }}>
+                            You will be redirected to the secure JazzCash checkout to pay by mobile
+                            wallet, card, or voucher. Your order is confirmed automatically once the
+                            payment succeeds.
+                          </p>
+                          <p style={{ margin: 0, fontSize: 12, color: '#6b7280' }}>
+                            Keep this window open until JazzCash sends you back to Medixa.
+                            {jazzcashAvailability.mode === 'sandbox' && (
+                              <strong style={{ display: 'block', marginTop: 6, color: '#b45309' }}>
+                                Sandbox test mode is active — no real money will be charged.
+                              </strong>
+                            )}
+                          </p>
+                        </>
+                      ) : (
+                        <div
+                          style={{
+                            background: '#fff7ed',
+                            border: '1px solid #fed7aa',
+                            borderRadius: 8,
+                            padding: '12px 14px',
+                            color: '#9a3412',
+                            fontSize: 13,
+                            lineHeight: 1.6,
+                          }}
+                        >
+                          <strong style={{ display: 'block', marginBottom: 4 }}>
+                            JazzCash is temporarily unavailable.
+                          </strong>
+                          Online card and wallet payments are not live yet. Please choose{' '}
+                          <strong>Bank Deposit</strong> or <strong>Cash on Delivery</strong> to
+                          complete your order.
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1047,18 +1160,26 @@ export default function CheckoutPage() {
             <div className={styles.completeOrderSection}>
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || redirectingToGateway || jazzCashUnavailable}
                 className={styles.completeOrderBtn}
               >
-                {submitting ? (
+                {submitting || redirectingToGateway ? (
                   <>
                     <i className="fa fa-spinner fa-spin" aria-hidden="true" />
-                    <span>Processing order…</span>
+                    <span>
+                      {redirectingToGateway ? 'Redirecting to JazzCash…' : 'Processing order…'}
+                    </span>
                   </>
                 ) : (
                   <>
                     <i className="fa fa-lock" aria-hidden="true" />
-                    <span>Complete order · Rs {total.toLocaleString('en-PK')}</span>
+                    <span>
+                      {paymentMethod === 'JAZZCASH'
+                        ? jazzCashUnavailable
+                          ? 'JazzCash is unavailable — choose another method'
+                          : `Pay securely with JazzCash · Rs ${total.toLocaleString('en-PK')}`
+                        : `Complete order · Rs ${total.toLocaleString('en-PK')}`}
+                    </span>
                   </>
                 )}
               </button>
@@ -1078,7 +1199,7 @@ export default function CheckoutPage() {
 
             {/* Footer Policies Links */}
             <footer className={styles.footerPolicies}>
-              <Link href="/terms">Terms and policies</Link>
+              <Link href="/terms-of-service">Terms and policies</Link>
               <Link href="/privacy-policy">Privacy policy</Link>
               <Link href="/refund-policy">Refund policy</Link>
               <Link href="/shipping-policy">Shipping policy</Link>
@@ -1140,6 +1261,23 @@ export default function CheckoutPage() {
             </div>
           </aside>
         </form>
+      )}
+
+      {redirectingToGateway && (
+        <div className={styles.gatewayOverlay} role="status" aria-live="polite">
+          <div className={styles.gatewayOverlayCard}>
+            <div className={styles.gatewaySpinner} aria-hidden="true" />
+            <h2 className={styles.gatewayOverlayTitle}>Taking you to JazzCash…</h2>
+            <p className={styles.gatewayOverlayText}>
+              Your order has been created. Complete the payment on the secure JazzCash page and
+              you will be brought back to Medixa automatically.
+            </p>
+            <p className={styles.gatewayOverlayHint}>
+              If nothing happens after a few seconds, check that your browser is not blocking
+              redirects and try again.
+            </p>
+          </div>
+        </div>
       )}
     </div>
   );

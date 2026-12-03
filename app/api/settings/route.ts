@@ -23,6 +23,7 @@ export async function GET() {
       estimatedDeliveryDays: '3-5 Working Days',
       currency: 'PKR',
       codEnabled: true,
+      jazzcashEnabled: true,
       ...map,
     };
 
@@ -52,6 +53,7 @@ export async function GET() {
         estimatedDeliveryDays: '3-5 Working Days',
         currency: 'PKR',
         codEnabled: true,
+        jazzcashEnabled: true,
       },
     });
   }

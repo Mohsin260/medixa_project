@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { getAuthSession } from '@/lib/auth/server';
 import { PaymentMethod } from '@/generated/prisma/client';
+import { getJazzCashStatus } from '@/lib/payments/jazzcash';
+import { isJazzCashEnabled } from '@/lib/payments/jazzcash-settings';
+import { createOrderPaymentToken, canIssuePaymentTokens } from '@/lib/payments/payment-token';
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -29,6 +32,26 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { error: 'Customer name, email, phone, and items are required.' },
       { status: 400 },
+    );
+  }
+
+  const normalizedMethod = String(paymentMethod || 'COD').toUpperCase();
+
+  // Do not create an orphan JazzCash order before the merchant credentials
+  // have been configured. Checkout also hides/disables the option, but this
+  // guard protects direct API callers.
+  if (
+    normalizedMethod === 'JAZZCASH' &&
+    (!getJazzCashStatus(request.nextUrl.origin).configured ||
+      !(await isJazzCashEnabled()) ||
+      !canIssuePaymentTokens())
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          'JazzCash online payments are not available yet. Please choose Bank Deposit or Cash on Delivery.',
+      },
+      { status: 503 },
     );
   }
 
@@ -120,7 +143,6 @@ export async function POST(request: NextRequest) {
     const shipAddr = (shippingAddress as Record<string, string>) || {};
     const billAddr = (billingAddress as Record<string, string>) || shipAddr;
 
-    const normalizedMethod = String(paymentMethod || 'COD').toUpperCase();
     let dbPaymentMethod: PaymentMethod = PaymentMethod.COD;
     if (normalizedMethod === 'JAZZCASH') {
       dbPaymentMethod = PaymentMethod.JAZZCASH;
@@ -211,11 +233,23 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const paymentToken =
+      order.paymentMethod === PaymentMethod.JAZZCASH
+        ? createOrderPaymentToken({
+            orderId: order.id,
+            orderNumber: order.orderNumber,
+            amount: Number(order.total),
+          })
+        : null;
+
     return NextResponse.json({
       success: true,
       orderNumber: order.orderNumber,
       orderId: order.id,
       total: Number(order.total),
+      paymentMethod: order.paymentMethod,
+      paymentStatus: order.paymentStatus,
+      paymentToken,
     });
   } catch (err) {
     console.error('Storefront order placement error:', err);
