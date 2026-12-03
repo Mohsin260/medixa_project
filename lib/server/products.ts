@@ -83,13 +83,13 @@ export function mapStorefrontProduct(
       ? p.images.map((img) => img.url)
       : p.image
       ? [p.image]
-      : fallback?.images || [];
+      : [];
 
-  const featuredImage = p.image || imageList[0] || fallback?.image || '';
+  const featuredImage = p.image || imageList[0] || '';
   const finalImages = imageList.includes(featuredImage)
     ? [featuredImage, ...imageList.filter((url) => url !== featuredImage)]
     : [featuredImage, ...imageList].filter(Boolean);
-  const colorImages = buildColorImages(p.colors, fallback, imageList);
+  const colorImages = buildColorImages(p.colors, undefined, imageList);
 
   return {
     slug: p.slug,
@@ -156,7 +156,7 @@ export async function getStorefrontProduct(slug: string): Promise<Product | unde
     console.error('getStorefrontProduct db fetch error:', err);
   }
 
-  return fallbackGetProduct(slug);
+  return undefined;
 }
 
 export async function getStorefrontFeaturedProductImage(): Promise<string | undefined> {

@@ -11,10 +11,12 @@ import { queryKeys, type ProductListFilters } from '@/lib/query/query-keys';
 import type { Product } from '@/lib/products';
 
 export function useProducts(filters: ProductListFilters = {}): UseQueryResult<Product[], Error> {
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.products.list(filters),
     queryFn: () => fetchProducts(filters),
   });
+
+  return query;
 }
 
 export function useProduct(slug: string | undefined): UseQueryResult<Product | undefined, Error> {

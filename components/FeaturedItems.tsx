@@ -1,6 +1,6 @@
 'use client';
 
-/* eslint-disable @next/next/no-img-element */
+import Image from 'next/image';
 import { useMemo } from 'react';
 import { formatPrice, getStandardColorHex, type Product } from '@/lib/products';
 import ProductCardActions from '@/components/ProductCardActions';
@@ -39,7 +39,14 @@ export default function FeaturedItems() {
         <div className="single-featured-item">
           <div className="sfi-img">
             <a href={`/products/${product.slug}`}>
-              <img src={image} alt={title} />
+              <Image
+                src={image}
+                alt={title}
+                width={600}
+                height={900}
+                sizes="(max-width: 480px) 100vw, (max-width: 767px) 50vw, 33vw"
+                style={{ width: '100%', height: 'auto' }}
+              />
             </a>
             <div className="sfi-img-content">
               <ProductCardActions

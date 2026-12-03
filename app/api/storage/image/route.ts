@@ -14,15 +14,22 @@ export async function GET(request: NextRequest) {
     }
 
     const url = await getObjectUrl(key, 3600, bucket);
-    return NextResponse.redirect(url, {
-      status: 307,
-      headers: {
-        'Cache-Control': 'private, no-store',
-        'Referrer-Policy': 'no-referrer',
-      },
+    const image = await fetch(url, { cache: 'no-store' });
+    if (!image.ok || !image.body) {
+      console.error(`Storage image fetch failed with status ${image.status}.`);
+      return NextResponse.json({ error: 'Unable to load image' }, { status: 502 });
+    }
+
+    const headers = new Headers({
+      'Cache-Control': 'private, no-store',
+      'Referrer-Policy': 'no-referrer',
     });
+    const contentType = image.headers.get('content-type');
+    if (contentType) headers.set('Content-Type', contentType);
+
+    return new NextResponse(image.body, { headers });
   } catch (error) {
-    console.error('Storage image signing failed:', error);
+    console.error('Storage image retrieval failed:', error);
     return NextResponse.json({ error: 'Unable to load image' }, { status: 502 });
   }
 }

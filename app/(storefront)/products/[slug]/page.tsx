@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
+import Image from 'next/image';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import LegacyScripts from '@/components/LegacyScripts';
@@ -203,7 +204,12 @@ export default async function ProductPage({ params }: PageProps) {
                     className={styles.relatedCard}
                   >
                     <div className={styles.relatedMedia}>
-                      <img src={item.image} alt={item.title} />
+                      <Image
+                        src={item.image}
+                        alt={item.title}
+                        fill
+                        sizes="(max-width: 767px) 50vw, 25vw"
+                      />
                     </div>
                     <div className={styles.relatedBody}>
                       <span className={styles.relatedCat}>{item.collection}</span>

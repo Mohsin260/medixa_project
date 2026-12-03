@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Header from '@/components/Header';
@@ -168,13 +169,12 @@ export default function FavouritePage() {
                         {/* Image Container */}
                         <div style={{ position: 'relative', background: '#f8fafc', height: 260, overflow: 'hidden' }}>
                           <Link href={`/products/${product.slug}`} style={{ display: 'block', height: '100%' }}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
+                            <Image
                               src={product.image}
                               alt={product.title}
+                              fill
+                              sizes="(max-width: 767px) 100vw, (max-width: 991px) 50vw, 25vw"
                               style={{
-                                width: '100%',
-                                height: '100%',
                                 objectFit: 'cover',
                                 transition: 'transform 0.3s ease',
                               }}

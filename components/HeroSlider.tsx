@@ -1,6 +1,6 @@
-/* eslint-disable @next/next/no-img-element */
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useProducts } from '@/lib/hooks/use-products';
 
@@ -75,7 +75,16 @@ export default function HeroSlider() {
                 </div>
               </div>
               <div className="col-md-4 col-sm-5 hero-product-image">
-                {activeImage && <img src={activeImage} alt={activeSlide.title} />}
+                {activeImage && (
+                  <Image
+                    src={activeImage}
+                    alt={activeSlide.title}
+                    width={1200}
+                    height={1800}
+                    sizes="(max-width: 1024px) 100vw, 33vw"
+                    fetchPriority="high"
+                  />
+                )}
               </div>
             </div>
           </div>

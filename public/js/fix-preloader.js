@@ -3,19 +3,16 @@
   function hidePreloader() {
     var preloader = document.getElementById('preloader');
     if (preloader) {
-      preloader.style.display = 'none';
-      preloader.style.opacity = '0';
-      preloader.style.visibility = 'hidden';
-      preloader.style.pointerEvents = 'none';
+      preloader.classList.add('preloader-hidden');
+      window.setTimeout(function() {
+        preloader.remove();
+      }, 500);
     }
   }
   
   if (document.readyState === 'complete') {
-    hidePreloader();
+    window.setTimeout(hidePreloader, 100);
   } else {
-    window.addEventListener('load', hidePreloader);
+    window.addEventListener('load', hidePreloader, { once: true });
   }
-  
-  setTimeout(hidePreloader, 200);
-  setTimeout(hidePreloader, 1000);
 })();

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useProducts } from '@/lib/hooks/use-products';
 
 export default function TopBanner() {
@@ -14,8 +15,14 @@ export default function TopBanner() {
             <div className="single-top-banner">
               <div className="stb-img">
                 <a href={`/products/${product.slug}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={product.image} alt={product.title} />
+                  <Image
+                    src={product.image}
+                    alt={product.title}
+                    width={600}
+                    height={900}
+                    sizes="(max-width: 767px) 50vw, 25vw"
+                    style={{ width: '100%', height: 'auto' }}
+                  />
                 </a>
               </div>
               <div className="stb-content">

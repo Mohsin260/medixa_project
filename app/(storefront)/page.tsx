@@ -19,6 +19,7 @@ import TopSaleTrend from '@/components/TopSaleTrend';
 export default function Home() {
   return (
     <>
+      <div id="preloader" aria-hidden="true" />
       <LegacyScripts />
       <Header />
       <HeroSlider />

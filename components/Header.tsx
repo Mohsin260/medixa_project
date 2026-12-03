@@ -1,6 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-html-link-for-pages -- legacy theme scripts require full page loads */
+import Image from 'next/image';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/lib/cart';
@@ -517,8 +518,14 @@ export default function Header() {
                               <div key={item.id} className="single-mcp">
                                 <div className="mcp-img">
                                   <a href={`/products/${item.slug}`}>
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={item.image} alt={item.title} />
+                                    <Image
+                                      src={item.image}
+                                      alt={item.title}
+                                      width={240}
+                                      height={360}
+                                      sizes="120px"
+                                      style={{ width: '100%', height: 'auto' }}
+                                    />
                                   </a>
                                 </div>
                                 <div className="mcp-content">
@@ -642,10 +649,14 @@ export default function Header() {
                               {' '}
                               <div className="mega-menu-img">
                                 {regalProduct && regalImage ? (
-                                  <>
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={regalImage} alt={regalProduct.title} style={{ maxHeight: 180, width: 'auto', objectFit: 'cover' }} />
-                                  </>
+                                  <Image
+                                    src={regalImage}
+                                    alt={regalProduct.title}
+                                    width={120}
+                                    height={180}
+                                    sizes="180px"
+                                    style={{ maxHeight: 180, width: 'auto', objectFit: 'cover' }}
+                                  />
                                 ) : null}
                               </div>
                             </div>
@@ -673,10 +684,14 @@ export default function Header() {
                               {' '}
                               <div className="mega-menu-img">
                                 {museProduct && museImage ? (
-                                  <>
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={museImage} alt={museProduct.title} style={{ maxHeight: 180, width: 'auto', objectFit: 'cover' }} />
-                                  </>
+                                  <Image
+                                    src={museImage}
+                                    alt={museProduct.title}
+                                    width={120}
+                                    height={180}
+                                    sizes="180px"
+                                    style={{ maxHeight: 180, width: 'auto', objectFit: 'cover' }}
+                                  />
                                 ) : null}
                               </div>
                             </div>

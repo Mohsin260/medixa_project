@@ -1033,44 +1033,6 @@ Version      : 1.0
 }
 
 
-/* Special Offer Responsive Controls */
-@media only screen and (max-width: 991px) {
-    .special-offer-area {
-        background-image: none !important;
-        background-color: #f1f0f6 !important;
-        padding: 55px 0 35px !important;
-    }
-    .special-offer .so-title h2 {
-        font-size: 28px !important;
-        line-height: 34px !important;
-    }
-    .special-offer .so-off-percent {
-        font-size: 26px !important;
-        line-height: 32px !important;
-    }
-    .special-offer .timer-area {
-        display: flex !important;
-        justify-content: center !important;
-        gap: 8px !important;
-        flex-wrap: wrap !important;
-        margin-bottom: 25px !important;
-    }
-    .special-offer .timer-area .cdown {
-        width: 68px !important;
-        height: 68px !important;
-        margin: 0 !important;
-        border-radius: 12px !important;
-    }
-    .special-offer .timer-area .cdown span {
-        margin-top: 10px !important;
-        font-size: 16px !important;
-    }
-    .special-offer .timer-area .cdown p {
-        font-size: 9px !important;
-        line-height: 11px !important;
-    }
-}
-
 /* Hero product slider responsive layout */
 @media only screen and (min-width: 768px) and (max-width: 1024px) {
     .hero-product-image img {
@@ -1090,6 +1052,8 @@ Version      : 1.0
     .hero-product-image {
         height: auto;
         min-height: 300px;
+        padding-left: 0;
+        padding-right: 0;
     }
     .hero-product-image img {
         max-height: none;
@@ -1121,7 +1085,89 @@ Version      : 1.0
     }
 }
 
+@media only screen and (min-width: 768px) {
+    .banner2-area > .container-fluid > .row {
+        display: flex;
+    }
+    .banner2-area > .container-fluid > .row::before,
+    .banner2-area > .container-fluid > .row::after {
+        display: none;
+    }
+    .banner2-area > .container-fluid > .row > [class*="col-"] {
+        display: flex;
+        flex: 0 0 50%;
+        max-width: 50%;
+        min-width: 0;
+    }
+    .banner2-area .banner2-left,
+    .banner2-area .banner2-right {
+        display: flex;
+        width: 100%;
+    }
+    .banner2-area .b2l-item1 {
+        align-items: center;
+        background: #263a40;
+        display: flex;
+        flex: 1;
+        min-height: 440px;
+        overflow: hidden;
+    }
+    .banner2-area .b2l-item1 > .banner2-main-image {
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 50%;
+    }
+    .banner2-area .b2l-item1 .b2-item-content2 {
+        bottom: auto;
+        left: auto;
+        padding: 48px 30px;
+        position: relative;
+        width: 50%;
+    }
+    .banner2-area .b2l-item1 .b2-item-content2 > h2::before {
+        left: 0;
+        top: -18px;
+        width: 42px;
+    }
+}
+
 @media only screen and (max-width: 767px) {
+    .banner2-area > .container-fluid > .row {
+        display: block;
+    }
+    .banner2-area > .container-fluid > .row > [class*="col-"] {
+        display: block;
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    .banner2-area .banner2-left {
+        display: block;
+    }
+    .banner2-area .b2l-item1 {
+        height: 360px;
+        min-height: 360px;
+        overflow: hidden;
+    }
+    .banner2-area .b2l-item1::before {
+        opacity: 0.4;
+    }
+    .banner2-area .b2l-item1 > .banner2-main-image {
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 100%;
+    }
+    .banner2-area .b2l-item1 .b2-item-content2 {
+        bottom: 0;
+        left: 0;
+        padding: 24px;
+        width: 100%;
+    }
     .banner2-area .single-b2-item {
         margin-bottom: 18px;
     }
@@ -1131,17 +1177,6 @@ Version      : 1.0
     }
     .banner2-area .banner2-right .row > div:last-child .single-b2-item {
         margin-bottom: 0;
-    }
-}
-
-@media only screen and (max-width: 1024px) {
-    .hero-product-image {
-        display: none !important;
-    }
-    .hero-product-slide > .container > .row > .col-md-7 {
-        float: none;
-        margin-left: 0;
-        width: 100%;
     }
 }
 
@@ -1170,18 +1205,9 @@ Version      : 1.0
     }
 }
 
-@media only screen and (max-width: 991px) {
-    .single-tst .single-tst-img a img {
-        height: 185px;
-    }
-}
-
-@media only screen and (max-width: 639px) {
-    .special-offer-area > div {
-        justify-content: center;
-    }
-    .special-offer-area > div > div:first-child {
-        justify-content: center;
+@media only screen and (max-width: 767px) {
+    .special-offer-image::after {
+        background: rgba(213, 223, 225, 0.86);
     }
 }
 

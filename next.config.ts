@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   images: {
+    localPatterns: [
+      {
+        // Storage URLs vary per object; the image route validates each signature.
+        pathname: '/api/storage/image',
+      },
+    ],
     remotePatterns: [
       {
         protocol: "https",

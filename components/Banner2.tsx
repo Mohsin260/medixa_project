@@ -1,6 +1,6 @@
 'use client';
 
-/* eslint-disable @next/next/no-img-element */
+import Image from 'next/image';
 import { useProducts } from '@/lib/hooks/use-products';
 
 export default function Banner2() {
@@ -11,7 +11,11 @@ export default function Banner2() {
     const product = bannerProducts[index];
     return product ? product.image || product.images[0] : undefined;
   };
-  const extraImage = primaryProduct?.images[1] || productImage(0);
+  const primaryImage = productImage(0);
+  const secondImage = productImage(1);
+  const thirdImage = productImage(2);
+  const fourthImage = productImage(3);
+  const extraImage = primaryProduct?.images[1] || primaryImage;
 
   return (
     <section className="banner2-area" aria-labelledby="banner2-heading">
@@ -22,12 +26,15 @@ export default function Banner2() {
         <div className="row">
           <div className="col-md-6 col-sm-6 col-xs-12">
             <div className="banner2-left">
-              <div className="single-b2-item b2l-item1" style={{ position: 'relative', overflow: 'hidden' }}>
-                {primaryProduct && productImage(0) && (
-                  <img
-                    src={productImage(0)}
+              <div className="single-b2-item b2l-item1">
+                {primaryProduct && primaryImage && (
+                  <Image
+                    className="banner2-main-image"
+                    src={primaryImage}
                     alt={primaryProduct.title}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    width={1200}
+                    height={1800}
+                    sizes="(max-width: 767px) 100vw, 25vw"
                   />
                 )}
                 {' '}
@@ -47,10 +54,13 @@ export default function Banner2() {
               <div className="row">
                 <div className="col-md-6 col-xs-12">
                   <div className="single-b2-item b2r-item1" style={{ position: 'relative', overflow: 'hidden' }}>
-                    {bannerProducts[1] && productImage(1) && (
-                      <img
-                        src={productImage(1)}
+                    {bannerProducts[1] && secondImage && (
+                      <Image
+                        src={secondImage}
                         alt={bannerProducts[1].title}
+                        width={800}
+                        height={1200}
+                        sizes="(max-width: 767px) 100vw, 25vw"
                         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                       />
                     )}
@@ -67,10 +77,13 @@ export default function Banner2() {
                 {' '}
                 <div className="col-md-6 hidden-sm col-xs-12">
                   <div className="single-b2-item b2r-item2" style={{ position: 'relative', overflow: 'hidden' }}>
-                    {bannerProducts[2] && productImage(2) && (
-                      <img
-                        src={productImage(2)}
+                    {bannerProducts[2] && thirdImage && (
+                      <Image
+                        src={thirdImage}
                         alt={bannerProducts[2].title}
+                        width={800}
+                        height={1200}
+                        sizes="(max-width: 767px) 100vw, 25vw"
                         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                       />
                     )}
@@ -87,10 +100,13 @@ export default function Banner2() {
                 {' '}
                 <div className="col-md-6 hidden-sm col-xs-12">
                   <div className="single-b2-item b2r-item3" style={{ position: 'relative', overflow: 'hidden' }}>
-                    {bannerProducts[3] && productImage(3) && (
-                      <img
-                        src={productImage(3)}
+                    {bannerProducts[3] && fourthImage && (
+                      <Image
+                        src={fourthImage}
                         alt={bannerProducts[3].title}
+                        width={800}
+                        height={1200}
+                        sizes="(max-width: 767px) 100vw, 25vw"
                         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                       />
                     )}
@@ -100,9 +116,12 @@ export default function Banner2() {
                 <div className="col-md-6 hidden-sm col-xs-12">
                   <div className="single-b2-item b2r-item4" style={{ position: 'relative', overflow: 'hidden' }}>
                     {primaryProduct && extraImage && (
-                      <img
+                      <Image
                         src={extraImage}
                         alt={`${primaryProduct.title} product image`}
+                        width={800}
+                        height={1200}
+                        sizes="(max-width: 767px) 100vw, 25vw"
                         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                       />
                     )}

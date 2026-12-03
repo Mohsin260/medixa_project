@@ -1,6 +1,6 @@
 'use client';
 
-/* eslint-disable @next/next/no-img-element */
+import Image from 'next/image';
 import { formatPrice, type Product } from '@/lib/products';
 import ProductCardActions from '@/components/ProductCardActions';
 import { useProducts } from '@/lib/hooks/use-products';
@@ -50,19 +50,14 @@ function TrendCard({
   return (
     <div className="single-tst">
       <div className="clearfix">
-        <div
-          className="single-tst-img"
-          style={{
-            borderRadius: 8,
-            overflow: 'hidden',
-            background: '#f8fafc',
-            border: '1px solid #edf1f5',
-          }}
-        >
+        <div className="single-tst-img">
           <a href={`/products/${item.slug}`}>
-            <img
+            <Image
               src={image}
               alt={title}
+              width={400}
+              height={600}
+              sizes="(max-width: 767px) 48vw, 16vw"
               style={{
                 width: '100%',
                 objectFit: 'cover',

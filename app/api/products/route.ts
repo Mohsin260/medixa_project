@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { getProductBySlug } from '@/lib/products';
 import { buildColorImages, getFeaturedImageColor } from '@/lib/server/products';
 import { getStorageImageUrl } from '@/lib/server/storage-images';
 
@@ -63,7 +62,7 @@ export async function GET(request: NextRequest) {
         const finalImages = imageList.includes(featuredImage)
           ? [featuredImage, ...imageList.filter((url) => url !== featuredImage)]
           : [featuredImage, ...imageList].filter(Boolean);
-        const colorImages = buildColorImages(p.colors, getProductBySlug(p.slug), imageList);
+        const colorImages = buildColorImages(p.colors, undefined, imageList);
 
         return {
           slug: p.slug,

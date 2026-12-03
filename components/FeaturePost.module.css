@@ -1,0 +1,129 @@
+.carousel {
+  position: relative;
+}
+
+.head {
+  position: relative;
+}
+
+.track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.track:focus-visible {
+  outline: 2px solid #ff4c6b;
+  outline-offset: 3px;
+}
+
+.slide {
+  flex: 0 0 50%;
+  min-width: 0;
+  padding: 0 15px;
+  scroll-snap-align: start;
+}
+
+.controls {
+  position: absolute;
+  top: 0;
+  right: 40px;
+  z-index: 1;
+  display: flex;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 1px solid #dddddd;
+  background: #ffffff;
+  color: #222222;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.control:first-child {
+  border-right: 0;
+  border-radius: 25px 0 0 25px;
+}
+
+.control:last-child {
+  border-radius: 0 25px 25px 0;
+}
+
+.control:hover,
+.control:focus-visible {
+  background: #ff4c6b;
+  color: #ffffff;
+}
+
+.control:focus-visible,
+.dot:focus-visible {
+  outline: 2px solid #222222;
+  outline-offset: 2px;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #d7d2ce;
+  cursor: pointer;
+}
+
+.activeDot {
+  background: #ff4c6b;
+}
+
+@media only screen and (max-width: 767px) {
+  .slide {
+    flex-basis: 100%;
+  }
+
+  .controls {
+    right: 0;
+  }
+
+  .control {
+    width: 36px;
+    height: 36px;
+  }
+
+  .control:first-child {
+    border-radius: 18px 0 0 18px;
+  }
+
+  .control:last-child {
+    border-radius: 0 18px 18px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    scroll-behavior: auto;
+  }
+
+  .control {
+    transition: none;
+  }
+}

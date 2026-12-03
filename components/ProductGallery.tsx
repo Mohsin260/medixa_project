@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import styles from './ProductGallery.module.css';
 import { useProductSelection } from './ProductSelection';
@@ -250,11 +251,15 @@ export default function ProductGallery({ images, alt, badge }: ProductGalleryPro
       >
         {badge ? <span className={styles.badge}>{badge}</span> : null}
 
-        <img
+        <Image
           key={activeImage}
           src={activeImage}
           alt={alt}
           className={styles.image}
+          width={1200}
+          height={1800}
+          sizes="(max-width: 767px) 100vw, 50vw"
+          preload
           draggable={false}
           style={{
             transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
@@ -363,7 +368,13 @@ export default function ProductGallery({ images, alt, badge }: ProductGalleryPro
               aria-label={`View image ${index + 1} of ${galleryImages.length}`}
               aria-pressed={index === activeIndex}
             >
-              <img src={image} alt="" />
+              <Image
+                src={image}
+                alt=""
+                fill
+                sizes="76px"
+                style={{ objectFit: 'cover' }}
+              />
             </button>
           ))}
         </div>

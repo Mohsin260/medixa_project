@@ -38,18 +38,20 @@ export default function LegacyScripts() {
         });
       }
 
-      const removePreloader = () => {
+      const hidePreloader = () => {
+        if (cancelled) return;
         const preloader = document.getElementById('preloader');
-        if (preloader) {
-          preloader.style.display = 'none';
-          preloader.style.opacity = '0';
-          preloader.style.visibility = 'hidden';
-          preloader.style.pointerEvents = 'none';
-        }
+        if (!preloader) return;
+
+        preloader.classList.add('preloader-hidden');
+        window.setTimeout(() => preloader.remove(), 500);
       };
 
-      setTimeout(removePreloader, 500);
-      setTimeout(removePreloader, 1000);
+      if (document.readyState === 'complete') {
+        window.setTimeout(hidePreloader, 100);
+      } else {
+        window.addEventListener('load', hidePreloader, { once: true });
+      }
     };
 
     load();

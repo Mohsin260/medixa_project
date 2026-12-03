@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -392,15 +393,16 @@ function ShopContent() {
                         {/* Image Container */}
                         <div style={{ position: 'relative', aspectRatio: '3/4', background: '#f2f5f8', overflow: 'hidden' }}>
                           <Link href={`/products/${product.slug}`} style={{ display: 'block', height: '100%' }}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
+                            <Image
                               src={
                                 selectedColor !== 'ALL'
                                   ? getProductImageForColor(product, selectedColor)
                                   : product.image
                               }
                               alt={product.title}
-                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                              fill
+                              sizes="(max-width: 767px) 100vw, (max-width: 991px) 50vw, 25vw"
+                              style={{ objectFit: 'cover' }}
                             />
                           </Link>
 
