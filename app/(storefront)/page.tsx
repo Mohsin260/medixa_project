@@ -27,7 +27,7 @@ export default function Home() {
       <FeaturedItems />
       <SpecialOffer />
       <TopSaleTrend />
-      <Banner2 />
+      {/* <Banner2 /> */}
       <FeaturePost />
       <Services />
       {/* <Newsletter /> */}
