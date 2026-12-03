@@ -588,6 +588,12 @@ export default function Header() {
               <div className="menu">
                 <nav>
                   <ul className="menu-list">
+                    <li className="sticky-menu-logo">
+                      <a href="/" aria-label="Medixa home">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/img/logo.png" alt="Medixa Pakistan" width={109} height={34} />
+                      </a>
+                    </li>
                     <li>
                       <a href="/">HOME</a>
                     </li>
@@ -785,7 +791,7 @@ export default function Header() {
             >
               <a href="/" onClick={() => setMobileNavOpen(false)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/img/logo.png" alt="Medixa" style={{ maxHeight: 36, width: 'auto' }} />
+                <img src="/img/logo.png" alt="Medixa" style={{ maxHeight: 36, width: 'auto', borderRadius: 0 }} />
               </a>
               <button
                 type="button"

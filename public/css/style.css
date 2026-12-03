@@ -770,6 +770,34 @@ ul.menu-list li .hot::after {
     color: #ff4c6b;
 }
 
+.menu ul.menu-list > li.sticky-menu-logo {
+    display: none;
+}
+
+.menu-area.navbar-fixed-top .menu ul.menu-list > li.sticky-menu-logo {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 18px;
+    vertical-align: middle;
+}
+
+.menu-area.navbar-fixed-top .menu ul.menu-list > li.sticky-menu-logo::after {
+    display: none;
+}
+
+.menu-area.navbar-fixed-top .menu ul.menu-list > li.sticky-menu-logo > a {
+    display: flex;
+    align-items: center;
+    padding: 0;
+}
+
+.menu-area.navbar-fixed-top .sticky-menu-logo img {
+    display: block;
+    height: auto;
+    max-height: 34px;
+    width: auto;
+}
+
 .menu-area-right {
     text-align: right;
 }

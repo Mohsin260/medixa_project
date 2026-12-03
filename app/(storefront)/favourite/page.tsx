@@ -168,7 +168,7 @@ export default function FavouritePage() {
                       >
                         {/* Image Container */}
                         <div style={{ position: 'relative', background: '#f8fafc', height: 260, overflow: 'hidden' }}>
-                          <Link href={`/products/${product.slug}`} style={{ display: 'block', height: '100%' }}>
+                          <Link href={`/products/${product.slug}`} style={{ display: 'block', height: '100%', position: 'relative' }}>
                             <Image
                               src={product.image}
                               alt={product.title}

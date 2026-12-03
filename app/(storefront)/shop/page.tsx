@@ -520,7 +520,7 @@ function ShopContent() {
                       >
                         {/* Image Container */}
                         <div style={{ position: 'relative', aspectRatio: '3/4', background: '#f2f5f8', overflow: 'hidden' }}>
-                          <Link href={`/products/${product.slug}`} style={{ display: 'block', height: '100%' }}>
+                          <Link href={`/products/${product.slug}`} style={{ display: 'block', height: '100%', position: 'relative' }}>
                             <Image
                               src={
                                 selectedColor !== 'ALL'

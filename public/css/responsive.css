@@ -1052,8 +1052,8 @@ Version      : 1.0
     .hero-product-image {
         height: auto;
         min-height: 300px;
-        padding-left: 0;
-        padding-right: 0;
+        padding-left: 15px;
+        padding-right: 15px;
     }
     .hero-product-image img {
         max-height: none;
