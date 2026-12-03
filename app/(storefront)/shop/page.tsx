@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import Header from '@/components/Header';
@@ -31,6 +31,9 @@ function ShopContent() {
   const [localSearch, setLocalSearch] = useState<string | null>(null);
   const [sort, setSort] = useState<'featured' | 'price-asc' | 'price-desc' | 'rating'>('featured');
   const [selectedColor, setSelectedColor] = useState<string>('ALL');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const filterTriggerRef = useRef<HTMLButtonElement>(null);
+  const filterCloseRef = useRef<HTMLButtonElement>(null);
 
   const category = localCategory ?? (paramCategory || 'ALL');
   const setCategory = (cat: string) => setLocalCategory(cat);
@@ -40,6 +43,26 @@ function ShopContent() {
 
   const { addToCart } = useCart();
   const [addedSlug, setAddedSlug] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+
+    const filterTrigger = filterTriggerRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    filterCloseRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileFiltersOpen(false);
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+      filterTrigger?.focus();
+    };
+  }, [mobileFiltersOpen]);
 
   useEffect(() => {
     let ignore = false;
@@ -110,6 +133,19 @@ function ShopContent() {
     return Array.from(set);
   }, [products]);
 
+  const activeFilterCount =
+    Number(category !== 'ALL') +
+    Number(Boolean(search.trim())) +
+    Number(selectedColor !== 'ALL') +
+    Number(sort !== 'featured');
+
+  const resetFilters = () => {
+    setCategory('ALL');
+    setSearch('');
+    setSelectedColor('ALL');
+    setSort('featured');
+  };
+
   const handleQuickAdd = (product: Product) => {
     const selectedProductColor =
       selectedColor === 'ALL'
@@ -143,7 +179,7 @@ function ShopContent() {
       <Header />
 
       {/* Breadcrumb Area */}
-      <div className="breadcrumbs-area" style={{ background: '#f6f9fb', padding: '30px 0', borderBottom: '1px solid #e7ecf0' }}>
+      <div className="breadcrumbs-area shop-breadcrumbs" style={{ background: '#f6f9fb', borderBottom: '1px solid #e7ecf0' }}>
         <div className="container">
           <div className="row">
             <div className="col-xs-12">
@@ -171,14 +207,43 @@ function ShopContent() {
       </div>
 
       {/* Main Catalog Body */}
-      <div className="shop-main-area" style={{ padding: '50px 0 80px' }}>
+      <div className="shop-main-area">
         <div className="container">
           <div className="row">
             {/* Sidebar Filters */}
-            <div className="col-md-3 col-sm-4 col-xs-12">
-              <div className="shop-sidebar" style={{ background: '#ffffff', borderRadius: 16, border: '1px solid #e7ecf0', padding: '24px 20px', marginBottom: 30 }}>
+            <div className="col-md-3 col-sm-4 col-xs-12 shop-sidebar-column">
+              {mobileFiltersOpen && (
+                <button
+                  type="button"
+                  className="shop-sidebar-backdrop"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  aria-label="Close filters"
+                />
+              )}
+              <div
+                id="shop-filters-panel"
+                className={`shop-sidebar${mobileFiltersOpen ? ' shop-sidebar-open' : ''}`}
+                role={mobileFiltersOpen ? 'dialog' : undefined}
+                aria-modal={mobileFiltersOpen ? true : undefined}
+                aria-labelledby={mobileFiltersOpen ? 'shop-filters-heading' : undefined}
+              >
+                <div className="shop-mobile-drawer-header">
+                  <div>
+                    <h2 id="shop-filters-heading">Filter &amp; Sort</h2>
+                    <p>{filtered.length} products</p>
+                  </div>
+                  <button
+                    ref={filterCloseRef}
+                    type="button"
+                    onClick={() => setMobileFiltersOpen(false)}
+                    aria-label="Close filters"
+                  >
+                    ×
+                  </button>
+                </div>
+                <div className="shop-sidebar-body">
                 {/* Search */}
-                <div style={{ marginBottom: 28 }}>
+                <div className="shop-sidebar-search" style={{ marginBottom: 28 }}>
                   <h4 style={{ fontSize: 14, fontWeight: 700, color: '#131b2e', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12 }}>
                     Search Scrubs
                   </h4>
@@ -290,21 +355,88 @@ function ShopContent() {
                 )}
 
                 {/* Assurance Card */}
-                <div style={{ background: '#f5f6fa', borderRadius: 12, padding: 16, marginTop: 24, border: '1px solid #e5e8f1' }}>
+                <div className="shop-sidebar-assurance" style={{ background: '#f5f6fa', borderRadius: 12, padding: 16, marginTop: 24, border: '1px solid #e5e8f1' }}>
                   <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: '#131b2e' }}>★ Zero Fading Guarantee</p>
                   <p style={{ margin: '4px 0 0', fontSize: 11, color: '#687786', lineHeight: 1.5 }}>
                     International vat dyeing ensures scrubs never fade over 100+ hospital washes.
                   </p>
+                </div>
+                </div>
+                <div className="shop-sidebar-sort">
+                  <label htmlFor="shop-sort-mobile">Sort by</label>
+                  <select
+                    id="shop-sort-mobile"
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value as typeof sort)}
+                  >
+                    <option value="featured">Featured First</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="rating">Highest Rated</option>
+                  </select>
+                </div>
+                <div className="shop-mobile-drawer-footer">
+                  <button type="button" className="shop-filter-reset" onClick={resetFilters}>
+                    Clear all
+                  </button>
+                  <button
+                    type="button"
+                    className="shop-filter-apply"
+                    onClick={() => setMobileFiltersOpen(false)}
+                  >
+                    Show {filtered.length} products
+                  </button>
                 </div>
               </div>
             </div>
 
             {/* Product Grid Area */}
             <div className="col-md-9 col-sm-8 col-xs-12">
+              <div className="shop-mobile-controls">
+                <div className="shop-mobile-controls-row">
+                  <div className="shop-mobile-search">
+                    <i className="fa fa-search" aria-hidden="true" />
+                    <input
+                      type="search"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search scrubs, styles, SKU"
+                      aria-label="Search medical scrubs"
+                    />
+                    {search && (
+                      <button
+                        type="button"
+                        onClick={() => setSearch('')}
+                        aria-label="Clear search"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    ref={filterTriggerRef}
+                    type="button"
+                    className="shop-mobile-filter-button"
+                    onClick={() => setMobileFiltersOpen(true)}
+                    aria-expanded={mobileFiltersOpen}
+                    aria-controls="shop-filters-panel"
+                  >
+                    <i className="fa fa-sliders" aria-hidden="true" />
+                    <span>Filter &amp; Sort</span>
+                    {activeFilterCount > 0 && (
+                      <span className="shop-filter-count">{activeFilterCount}</span>
+                    )}
+                  </button>
+                </div>
+                <p className="shop-mobile-result-count" aria-live="polite">
+                  {loading ? 'Loading products…' : `${filtered.length} products`}
+                </p>
+              </div>
+
               {/* Top Controls Bar */}
               <div
+                className="shop-controls-bar"
                 style={{
-                  display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   background: '#ffffff',
@@ -355,11 +487,7 @@ function ShopContent() {
                   <h3 style={{ fontSize: 18, color: '#131b2e', fontWeight: 700, margin: '0 0 8px' }}>No scrubs match your filter</h3>
                   <p style={{ color: '#7a8896', fontSize: 13, margin: '0 0 20px' }}>Try resetting your category or search keywords.</p>
                   <button
-                    onClick={() => {
-                      setCategory('ALL');
-                      setSearch('');
-                      setSelectedColor('ALL');
-                    }}
+                    onClick={resetFilters}
                     style={{
                       background: '#052263',
                       color: '#ffffff',
@@ -375,9 +503,9 @@ function ShopContent() {
                   </button>
                 </div>
               ) : (
-                <div className="row">
+                <div className="row shop-product-grid">
                   {filtered.map((product) => (
-                    <div key={product.slug} className="col-md-4 col-sm-6 col-xs-12" style={{ marginBottom: 30 }}>
+                    <div key={product.slug} className="col-md-4 col-sm-6 col-xs-6 shop-product-column">
                       <div
                         style={{
                           background: '#ffffff',
@@ -401,13 +529,14 @@ function ShopContent() {
                               }
                               alt={product.title}
                               fill
-                              sizes="(max-width: 767px) 100vw, (max-width: 991px) 50vw, 25vw"
+                              sizes="(max-width: 767px) 50vw, (max-width: 991px) 50vw, 25vw"
                               style={{ objectFit: 'cover' }}
                             />
                           </Link>
 
                           {/* Category Tag */}
                           <span
+                            className="shop-product-category-badge"
                             style={{
                               position: 'absolute',
                               top: 12,
@@ -428,6 +557,7 @@ function ShopContent() {
 
                           {product.compareAt && product.compareAt > product.price && (
                             <span
+                              className="shop-product-sale-badge"
                               style={{
                                 position: 'absolute',
                                 top: 12,
@@ -480,8 +610,8 @@ function ShopContent() {
                           )}
 
                           {/* Price & Action */}
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, marginTop: 'auto', borderTop: '1px solid #edf1f5' }}>
-                            <div>
+                          <div className="shop-product-purchase-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, marginTop: 'auto', borderTop: '1px solid #edf1f5' }}>
+                            <div className="shop-product-price">
                               <div style={{ fontSize: 15, fontWeight: 800, color: '#052263', lineHeight: 1.2 }}>
                                 {formatPrice(product.price)}
                               </div>
@@ -492,7 +622,7 @@ function ShopContent() {
                               ) : null}
                             </div>
 
-                            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                            <div className="shop-product-actions" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                               <Link
                                 href={`/products/${product.slug}`}
                                 style={{

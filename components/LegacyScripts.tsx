@@ -2,8 +2,8 @@
 
 import { useEffect } from 'react';
 
-const SCRIPTS = [
-  '/js/jquery-3.2.0.min.js',
+const JQUERY_SCRIPT = '/js/jquery-3.2.0.min.js';
+const PLUGIN_SCRIPTS = [
   '/js/owl.carousel.min.js',
   '/js/jquery.counterup.min.js',
   '/js/countdown.js',
@@ -16,6 +16,8 @@ const SCRIPTS = [
   '/js/jquery.waypoints.min.js',
   '/js/jquery-ui.js',
   '/js/bootstrap.min.js',
+];
+const FINAL_SCRIPTS = [
   '/js/theme.js',
   '/js/fix-preloader.js',
 ];
@@ -24,19 +26,32 @@ export default function LegacyScripts() {
   useEffect(() => {
     let cancelled = false;
 
+    const loadScript = (src: string) =>
+      new Promise<void>((resolve) => {
+        if (document.querySelector(`script[src="${src}"]`)) {
+          resolve();
+          return;
+        }
+
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = false;
+        script.onload = () => resolve();
+        script.onerror = () => {
+          console.error(`Failed to load legacy script: ${src}`);
+          resolve();
+        };
+        document.body.appendChild(script);
+      });
+
     const load = async () => {
-      for (const src of SCRIPTS) {
-        if (cancelled) return;
-        if (document.querySelector(`script[src="${src}"]`)) continue;
-        await new Promise<void>((resolve) => {
-          const script = document.createElement('script');
-          script.src = src;
-          script.async = false;
-          script.onload = () => resolve();
-          script.onerror = () => resolve();
-          document.body.appendChild(script);
-        });
-      }
+      await loadScript(JQUERY_SCRIPT);
+      if (cancelled) return;
+
+      await Promise.all(PLUGIN_SCRIPTS.map(loadScript));
+      if (cancelled) return;
+
+      for (const src of FINAL_SCRIPTS) await loadScript(src);
 
       const hidePreloader = () => {
         if (cancelled) return;

@@ -21,7 +21,7 @@ export default function SpecialOffer() {
       )}
       <div className="container">
         <div className="row">
-          <div className="col-md-7 col-xs-12">
+          <div className="col-md-6 col-xs-12">
             <div className="special-offer">
               <div className="so-title">
                 <span>Healthcare Privilege</span>

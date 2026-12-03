@@ -34,7 +34,7 @@ export default function Banner2() {
                     alt={primaryProduct.title}
                     width={1200}
                     height={1800}
-                    sizes="(max-width: 767px) 100vw, 25vw"
+                    sizes="(max-width: 767px) 100vw, 50vw"
                   />
                 )}
                 {' '}

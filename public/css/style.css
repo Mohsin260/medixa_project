@@ -1695,7 +1695,7 @@ ul.menu-list li .hot::after {
 }
 
 .special-offer .so-off-percent {
-    color: #ff4c6b;
+    color: #052263;
     font-size: 40px;
     font-weight: 400;
     letter-spacing: 0;
@@ -1794,7 +1794,9 @@ ul.menu-list li .hot::after {
 }
 
 .single-tst .single-tst-img {
+    aspect-ratio: 4 / 5;
     float: left;
+    overflow: hidden;
     position: relative;
     width: 48%;
 }
@@ -1830,7 +1832,8 @@ ul.menu-list li .hot::after {
 
 .single-tst .single-tst-img a {
     display: block;
-    position: relative;
+    inset: 0;
+    position: absolute;
 }
 
 .single-tst .single-tst-img a::before {

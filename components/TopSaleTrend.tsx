@@ -56,10 +56,11 @@ function TrendCard({
               src={image}
               alt={title}
               width={400}
-              height={600}
+              height={500}
               sizes="(max-width: 767px) 48vw, 16vw"
               style={{
                 width: '100%',
+                height: '100%',
                 objectFit: 'cover',
                 display: 'block',
               }}
