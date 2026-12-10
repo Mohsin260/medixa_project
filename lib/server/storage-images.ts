@@ -72,9 +72,10 @@ function getStorageObjectLocation(value: string): StorageObjectLocation | undefi
     return undefined;
   }
 
-  const endpoint = process.env.AWS_ENDPOINT_URL_S3;
-  if (!endpoint || new URL(endpoint).origin !== url.origin) return undefined;
-
+  // Neon storage hosts change when the storage branch is recreated, so media
+  // rows saved earlier keep pointing at the previous host. Serve those through
+  // the signed proxy (which uses the bucket credentials configured now) instead
+  // of handing the browser a stale presigned URL that expires after a week.
   const [bucket, ...keySegments] = decodePathSegments(url.pathname) || [];
   const key = keySegments.join('/');
   return bucket === STORAGE_BUCKET && isValidObjectKey(key)
