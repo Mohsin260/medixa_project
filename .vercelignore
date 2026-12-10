@@ -1,0 +1,10 @@
+# Local-only artifacts that should never be uploaded as deployment source.
+# Service directories are intentionally NOT listed here: each service in
+# vercel.json is uploaded from its own root.
+demo.dueza.com
+.next
+out
+node_modules
+tsconfig.tsbuildinfo
+next-env.d.ts
+.neon

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "app": {
+      "root": ".",
+      "framework": "nextjs"
+    },
+    "medixa-dashboard-development": {
+      "root": "medixa-dashboard-development",
+      "framework": "nextjs"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/studio",
+      "destination": {
+        "service": "medixa-dashboard-development"
+      }
+    },
+    {
+      "source": "/studio/(.*)",
+      "destination": {
+        "service": "medixa-dashboard-development"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "app"
+      }
+    }
+  ]
+}

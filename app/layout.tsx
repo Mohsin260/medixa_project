@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   },
   description:
     'Medixa — premium medical scrub suits for doctors, nurses, and healthcare professionals in Pakistan. Shop male, female, and unisex scrubs with nationwide delivery.',
-  metadataBase: new URL('https://medixa.pk'),
+  // Keep canonical/OpenGraph URLs on whatever origin this deployment serves.
+  metadataBase: new URL(process.env.SITE_URL ?? 'https://medixa.pk'),
   icons: {
     icon: [
       { url: '/favicon.ico' },
