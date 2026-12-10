@@ -40,7 +40,6 @@
   ],
   "exclude": [
     "node_modules",
-    "medixa-dashboard-development",
     "public/**",
     "demo.dueza.com/**"
   ]
