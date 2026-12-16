@@ -8,14 +8,12 @@ import {
   searchProducts,
 } from '@/lib/api/products';
 import { queryKeys, type ProductListFilters } from '@/lib/query/query-keys';
-import { products as localProducts, type Product } from '@/lib/products';
+import type { Product } from '@/lib/products';
 
 export function useProducts(filters: ProductListFilters = {}): UseQueryResult<Product[], Error> {
-  const hasFilters = Object.values(filters).some((v) => v !== undefined && v !== '');
   const query = useQuery({
     queryKey: queryKeys.products.list(filters),
     queryFn: () => fetchProducts(filters),
-    placeholderData: hasFilters ? undefined : localProducts,
   });
 
   return query;

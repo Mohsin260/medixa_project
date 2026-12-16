@@ -14,6 +14,7 @@ export default function SpecialOffer() {
             src={product.image}
             alt={`${product.title} medical scrubs`}
             fill
+            loading="eager"
             sizes="(max-width: 767px) 100vw, 50vw"
             style={{ objectFit: 'cover' }}
           />

@@ -7,6 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { formatPrice, type Product } from '@/lib/products';
+import { useProducts } from '@/lib/hooks/use-products';
 import { useCart } from '@/lib/cart';
 
 const normalizeColorName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -25,8 +26,7 @@ function ShopContent() {
   const paramCategory = searchParams.get('category');
   const paramSearch = searchParams.get('search');
 
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: products = [], isLoading: loading } = useProducts();
   const [localCategory, setLocalCategory] = useState<string | null>(null);
   const [localSearch, setLocalSearch] = useState<string | null>(null);
   const [sort, setSort] = useState<'featured' | 'price-asc' | 'price-desc' | 'rating'>('featured');
@@ -63,24 +63,6 @@ function ShopContent() {
       filterTrigger?.focus();
     };
   }, [mobileFiltersOpen]);
-
-  useEffect(() => {
-    let ignore = false;
-    fetch('/api/products')
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => {
-        if (!ignore && Array.isArray(data) && data.length > 0) {
-          setProducts(data);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!ignore) setLoading(false);
-      });
-    return () => {
-      ignore = true;
-    };
-  }, []);
 
   const filtered = useMemo(() => {
     let list = [...products];
@@ -439,6 +421,8 @@ function ShopContent() {
                 style={{
                   justifyContent: 'space-between',
                   alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 10,
                   background: '#ffffff',
                   border: '1px solid #e7ecf0',
                   borderRadius: 14,
@@ -446,12 +430,12 @@ function ShopContent() {
                   marginBottom: 24,
                 }}
               >
-                <div style={{ fontSize: 13, color: '#61717f' }}>
+                <div style={{ fontSize: 13, color: '#61717f', whiteSpace: 'nowrap' }}>
                   Showing <strong style={{ color: '#131b2e' }}>{filtered.length}</strong> medical apparel items
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <label htmlFor="shop-sort" style={{ fontSize: 12, fontWeight: 600, color: '#4d635a', margin: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                  <label htmlFor="shop-sort" style={{ fontSize: 12, fontWeight: 600, color: '#4d635a', margin: 0, whiteSpace: 'nowrap' }}>
                     Sort by:
                   </label>
                   <select
@@ -504,7 +488,7 @@ function ShopContent() {
                 </div>
               ) : (
                 <div className="row shop-product-grid">
-                  {filtered.map((product) => (
+                  {filtered.map((product, idx) => (
                     <div key={product.slug} className="col-md-4 col-sm-6 col-xs-6 shop-product-column">
                       <div
                         style={{
@@ -529,6 +513,8 @@ function ShopContent() {
                               }
                               alt={product.title}
                               fill
+                              loading="eager"
+                              priority={idx < 2}
                               sizes="(max-width: 767px) 50vw, (max-width: 991px) 50vw, 25vw"
                               style={{ objectFit: 'cover' }}
                             />
@@ -610,19 +596,19 @@ function ShopContent() {
                           )}
 
                           {/* Price & Action */}
-                          <div className="shop-product-purchase-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, marginTop: 'auto', borderTop: '1px solid #edf1f5' }}>
-                            <div className="shop-product-price">
-                              <div style={{ fontSize: 15, fontWeight: 800, color: '#052263', lineHeight: 1.2 }}>
+                          <div className="shop-product-purchase-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingTop: 8, marginTop: 'auto', borderTop: '1px solid #edf1f5' }}>
+                            <div className="shop-product-price" style={{ flexShrink: 0 }}>
+                              <div style={{ fontSize: 15, fontWeight: 800, color: '#052263', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
                                 {formatPrice(product.price)}
                               </div>
                               {product.compareAt ? (
-                                <div style={{ fontSize: 11, color: '#9aa6b0', textDecoration: 'line-through', lineHeight: 1.2 }}>
+                                <div style={{ fontSize: 11, color: '#9aa6b0', textDecoration: 'line-through', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
                                   {formatPrice(product.compareAt)}
                                 </div>
                               ) : null}
                             </div>
 
-                            <div className="shop-product-actions" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                            <div className="shop-product-actions" style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
                               <Link
                                 href={`/products/${product.slug}`}
                                 style={{
@@ -631,13 +617,14 @@ function ShopContent() {
                                   color: '#052263',
                                   background: '#eff2f9',
                                   height: 30,
-                                  padding: '0 12px',
+                                  padding: '0 10px',
                                   borderRadius: 6,
                                   textDecoration: 'none',
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
                                   lineHeight: 1,
+                                  whiteSpace: 'nowrap',
                                   boxSizing: 'border-box',
                                   transition: 'background 0.15s',
                                 }}
@@ -654,13 +641,14 @@ function ShopContent() {
                                   background: addedSlug === product.slug ? '#052263' : '#131b2e',
                                   border: 'none',
                                   height: 30,
-                                  padding: '0 12px',
+                                  padding: '0 10px',
                                   borderRadius: 6,
                                   cursor: 'pointer',
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
                                   lineHeight: 1,
+                                  whiteSpace: 'nowrap',
                                   boxSizing: 'border-box',
                                   transition: 'background 0.2s',
                                 }}

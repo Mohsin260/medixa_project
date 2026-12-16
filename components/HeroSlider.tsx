@@ -82,8 +82,10 @@ export default function HeroSlider() {
                     width={1200}
                     height={1800}
                     sizes="(max-width: 1024px) 100vw, 33vw"
+                    loading="eager"
                     priority
                     fetchPriority="high"
+                    style={{ width: '100%', height: 'auto' }}
                   />
                 )}
               </div>

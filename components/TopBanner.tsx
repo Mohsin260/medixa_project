@@ -20,6 +20,7 @@ export default function TopBanner() {
                     alt={product.title}
                     width={600}
                     height={900}
+                    loading="eager"
                     sizes="(max-width: 767px) 50vw, 25vw"
                     style={{ width: '100%', height: 'auto' }}
                   />

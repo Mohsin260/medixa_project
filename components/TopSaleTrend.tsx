@@ -57,6 +57,7 @@ function TrendCard({
               alt={title}
               width={400}
               height={500}
+              loading="eager"
               sizes="(max-width: 767px) 48vw, 16vw"
               style={{
                 width: '100%',

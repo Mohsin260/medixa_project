@@ -44,6 +44,7 @@ export default function FeaturedItems() {
                 alt={title}
                 width={600}
                 height={900}
+                loading="eager"
                 sizes="(max-width: 480px) 100vw, (max-width: 767px) 50vw, 33vw"
                 style={{ width: '100%', height: 'auto' }}
               />

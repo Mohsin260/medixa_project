@@ -744,13 +744,15 @@ ul.menu-list li .hot {
 }
 
 ul.menu-list li .hot::after {
-    background: rgba(0, 0, 0, 0) url("../img/banner/top-hot.png") repeat scroll 0 0;
-    bottom: -6px;
+    border-color: #ef4444 transparent transparent;
+    border-style: solid;
+    border-width: 5px 4px 0;
+    bottom: -5px;
     content: "";
-    height: 7px;
-    left: 30%;
+    height: 0;
+    left: 35%;
     position: absolute;
-    width: 8px;
+    width: 0;
 }
 
 .menu ul.menu-list.menu-list > li a {
