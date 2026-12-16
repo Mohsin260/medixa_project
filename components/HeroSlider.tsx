@@ -82,6 +82,7 @@ export default function HeroSlider() {
                     width={1200}
                     height={1800}
                     sizes="(max-width: 1024px) 100vw, 33vw"
+                    priority
                     fetchPriority="high"
                   />
                 )}

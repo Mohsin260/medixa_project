@@ -96,7 +96,11 @@ export async function GET(request: NextRequest) {
           shipping: p.shipping || '',
         };
       });
-      return NextResponse.json(formatted);
+      return NextResponse.json(formatted, {
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+        },
+      });
     }
     return NextResponse.json([]);
   } catch (err) {

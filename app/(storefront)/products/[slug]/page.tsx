@@ -77,7 +77,6 @@ export default async function ProductPage({ params }: PageProps) {
 
   return (
     <>
-      <div id="preloader" />
       <LegacyScripts />
       <Header />
 

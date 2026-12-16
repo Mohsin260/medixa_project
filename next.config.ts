@@ -11,6 +11,15 @@ const nextConfig: NextConfig = {
         // Storage URLs vary per object; the image route validates each signature.
         pathname: '/api/storage/image',
       },
+      {
+        pathname: '/api/orders/receipt',
+      },
+      {
+        pathname: '/img/**',
+      },
+      {
+        pathname: '/uploads/**',
+      },
     ],
     remotePatterns: [
       {

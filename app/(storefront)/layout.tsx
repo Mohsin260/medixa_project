@@ -2,8 +2,6 @@ import type { ReactNode } from 'react';
 import CustomerConcierge from '@/components/CustomerConcierge';
 
 const STOREFRONT_STYLESHEETS = [
-  'https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700',
-  'https://fonts.googleapis.com/css?family=Raleway:300,400,500,700',
   '/css/montserrat.css',
   '/css/raleway.css',
   '/css/bootstrap.min.css',

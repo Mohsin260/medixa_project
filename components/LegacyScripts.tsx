@@ -69,10 +69,13 @@ export default function LegacyScripts() {
       }
     };
 
-    load();
+    const startTimer = window.setTimeout(() => {
+      load();
+    }, 50);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(startTimer);
     };
   }, []);
 
