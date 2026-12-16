@@ -3,12 +3,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Banknote,
+  CheckCircle2,
   CircleAlert,
   Clock,
+  ExternalLink,
   Eye,
+  FileText,
   Loader2,
   Package,
   Plus,
+  Receipt,
   RefreshCw,
   Search,
   ShoppingBag,
@@ -29,6 +33,14 @@ export interface AdminOrderItem {
   total: number;
 }
 
+export interface AdminOrderReceipt {
+  url: string;
+  senderName: string;
+  senderEmail: string;
+  senderWhatsapp: string;
+  paymentOption: string;
+}
+
 export interface AdminOrder {
   id: string;
   orderNumber: string;
@@ -36,7 +48,7 @@ export interface AdminOrder {
   customerEmail: string;
   customerPhone: string;
   status: 'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED';
-  paymentMethod: 'COD' | 'JAZZCASH' | 'EASYPAISA';
+  paymentMethod: 'COD' | 'JAZZCASH' | 'BANK_DEPOSIT';
   paymentStatus: 'UNPAID' | 'PAID' | 'FAILED' | 'REFUNDED';
   total: number;
   subtotal: number;
@@ -47,6 +59,7 @@ export interface AdminOrder {
   shippingAddress: Record<string, string> | null;
   trackingNumber: string | null;
   notes: string | null;
+  receipt?: AdminOrderReceipt | null;
   createdAt: string;
 }
 
@@ -148,12 +161,35 @@ export function OrdersManager({
     }
   }
 
+  async function handleUpdatePaymentStatus(orderId: string, newPaymentStatus: string) {
+    try {
+      const res = await fetch(`/api/admin/orders/${orderId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentStatus: newPaymentStatus }),
+      });
+      if (!res.ok) throw new Error('Failed to update payment status');
+      onNotify?.(`Order payment marked as ${newPaymentStatus}.`);
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, paymentStatus: newPaymentStatus as AdminOrder['paymentStatus'] } : o)),
+      );
+      if (selectedOrder?.id === orderId) {
+        setSelectedOrder((prev) =>
+          prev ? { ...prev, paymentStatus: newPaymentStatus as AdminOrder['paymentStatus'] } : null,
+        );
+      }
+    } catch {
+      alert('Failed to update payment status');
+    }
+  }
+
   if (selectedOrder) {
     return (
       <OrderDetailPage
         order={selectedOrder}
         onClose={() => setSelectedOrder(null)}
         onStatusChange={(status) => handleUpdateStatus(selectedOrder.id, status)}
+        onPaymentStatusChange={(paymentStatus) => handleUpdatePaymentStatus(selectedOrder.id, paymentStatus)}
         onToggleSidebar={onToggleSidebar}
       />
     );
@@ -351,8 +387,14 @@ export function OrdersManager({
 
                     {/* Payment */}
                     <td className="py-3.5 text-xs">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-[#263145]">{o.paymentMethod}</span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-semibold text-[#263145]">
+                          {o.paymentMethod === 'BANK_DEPOSIT'
+                            ? 'Bank Account'
+                            : o.paymentMethod === 'JAZZCASH'
+                              ? 'JazzCash'
+                              : 'COD'}
+                        </span>
                         <span
                           className={cn(
                             'rounded-full px-2 py-0.2 text-[9px] font-bold',
@@ -363,6 +405,17 @@ export function OrdersManager({
                         >
                           {o.paymentStatus}
                         </span>
+                        {o.receipt?.url && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedOrder(o)}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#e9ecf4] px-2 py-0.5 text-[9px] font-semibold text-[#052263] hover:bg-[#dce2f0]"
+                            title="View uploaded payment receipt"
+                          >
+                            <Receipt size={10} />
+                            Receipt
+                          </button>
+                        )}
                       </div>
                     </td>
 
@@ -437,11 +490,13 @@ function OrderDetailPage({
   onClose,
   onToggleSidebar,
   onStatusChange,
+  onPaymentStatusChange,
 }: {
   order: AdminOrder;
   onClose: () => void;
   onToggleSidebar?: () => void;
   onStatusChange: (status: string) => void;
+  onPaymentStatusChange: (paymentStatus: string) => void;
 }) {
   return (
     <AdminFullPage
@@ -458,7 +513,12 @@ function OrderDetailPage({
             {order.status}
           </span>
           <span className="rounded-full bg-[#f4f6f9] px-2.5 py-0.5 text-[10px] font-semibold text-[#546473]">
-            {order.paymentMethod} · {order.paymentStatus}
+            {order.paymentMethod === 'BANK_DEPOSIT'
+              ? 'Bank Account'
+              : order.paymentMethod === 'JAZZCASH'
+                ? 'JazzCash'
+                : 'COD'}{' '}
+            · {order.paymentStatus}
           </span>
         </div>
 
@@ -477,6 +537,82 @@ function OrderDetailPage({
             </div>
           </div>
         </div>
+
+        {/* Payment Receipt & Verification */}
+        {order.receipt?.url && (
+          <div className="rounded-2xl border border-[#dde5ec] bg-white p-5 text-xs shadow-[0_4px_18px_rgba(19,27,46,0.04)] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Receipt size={16} className="text-[#052263]" />
+                <p className="font-semibold text-[#1d2739]">
+                  Payment Receipt ({order.receipt.paymentOption === 'BANK_DEPOSIT' ? 'Bank Deposit' : order.receipt.paymentOption})
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {order.paymentStatus !== 'PAID' && (
+                  <button
+                    type="button"
+                    onClick={() => onPaymentStatusChange('PAID')}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#1b7a54] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#156243]"
+                  >
+                    <CheckCircle2 size={13} />
+                    Mark as Paid
+                  </button>
+                )}
+                <a
+                  href={order.receipt.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#dbe4eb] bg-[#fafcfd] px-3 py-1.5 text-[11px] font-semibold text-[#052263] hover:bg-[#eef2f8]"
+                >
+                  <ExternalLink size={12} />
+                  Open Full Receipt
+                </a>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-[140px_1fr] items-start">
+              <a
+                href={order.receipt.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block overflow-hidden rounded-xl border border-[#dbe4eb] bg-[#f8fafc] hover:border-[#052263]"
+              >
+                {order.receipt.url.toLowerCase().endsWith('.pdf') ? (
+                  <div className="flex h-32 flex-col items-center justify-center gap-1 text-[#052263]">
+                    <FileText size={28} />
+                    <span className="text-[11px] font-semibold">PDF Receipt</span>
+                  </div>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={order.receipt.url}
+                    alt={`Receipt for ${order.orderNumber}`}
+                    className="h-32 w-full object-cover"
+                  />
+                )}
+              </a>
+
+              <div className="space-y-1.5 text-[#566472]">
+                <div>
+                  <span className="text-[#8d99a5]">Sender Name:</span> {order.receipt.senderName}
+                </div>
+                <div>
+                  <span className="text-[#8d99a5]">Sender Email:</span> {order.receipt.senderEmail}
+                </div>
+                <div>
+                  <span className="text-[#8d99a5]">Sender WhatsApp:</span>{' '}
+                  <strong className="text-[#131b2e]">{order.receipt.senderWhatsapp}</strong>
+                </div>
+                {order.notes && (
+                  <div>
+                    <span className="text-[#8d99a5]">Order Notes:</span> {order.notes}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Items */}
         <div className="rounded-2xl border border-[#dde5ec] bg-white p-5 shadow-[0_4px_18px_rgba(19,27,46,0.04)]">
@@ -553,7 +689,7 @@ function ManualOrderPage({
   const [size, setSize] = useState('M');
   const [price, setPrice] = useState('5490');
   const [quantity] = useState('1');
-  const [paymentMethod, setPaymentMethod] = useState<'COD' | 'JAZZCASH' | 'EASYPAISA'>('COD');
+  const [paymentMethod, setPaymentMethod] = useState<'COD' | 'JAZZCASH'>('COD');
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -696,12 +832,11 @@ function ManualOrderPage({
               <label className="block font-semibold text-[#263145] mb-1">Payment</label>
               <select
                 value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value as 'COD' | 'JAZZCASH' | 'EASYPAISA')}
+                onChange={(e) => setPaymentMethod(e.target.value as 'COD' | 'JAZZCASH')}
                 className="h-9 w-full rounded-xl border border-[#dbe4eb] bg-[#fafcfd] px-2 outline-none"
               >
                 <option value="COD">Cash on Delivery</option>
                 <option value="JAZZCASH">JazzCash</option>
-                <option value="EASYPAISA">EasyPaisa</option>
               </select>
             </div>
           </div>

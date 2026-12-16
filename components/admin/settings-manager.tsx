@@ -4,12 +4,16 @@ import { useEffect, useState } from 'react';
 import {
   Banknote,
   Building,
+  Building2,
+  ChevronDown,
   CircleAlert,
   Loader2,
   Save,
+  Smartphone,
   Truck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export function SettingsManager({ onNotify }: { onNotify?: (msg: string) => void }) {
   const [storeName, setStoreName] = useState('Medixa Pakistan');
@@ -26,8 +30,26 @@ export function SettingsManager({ onNotify }: { onNotify?: (msg: string) => void
   const [deliveryDays, setDeliveryDays] = useState('3-5 Working Days');
 
   const [codEnabled, setCodEnabled] = useState(true);
+  const [codNote, setCodNote] = useState(
+    'Cash on Delivery is available in Lahore & Islamabad. Customers from other cities, please avail the bank transfer facility. Pay in cash when your order arrives at your doorstep.',
+  );
+
   const [jazzcashEnabled, setJazzcashEnabled] = useState(true);
-  const [easypaisaEnabled, setEasypaisaEnabled] = useState(true);
+  const [jazzcashAccountTitle, setJazzcashAccountTitle] = useState('Medixa Essentials');
+  const [jazzcashAccountNumber, setJazzcashAccountNumber] = useState('0343 5114065');
+  const [jazzcashNote, setJazzcashNote] = useState(
+    'Send payment to our JazzCash account and upload your payment receipt screenshot below.',
+  );
+
+  const [bankEnabled, setBankEnabled] = useState(true);
+  const [bankAccountTitle, setBankAccountTitle] = useState('Medixa Essentials');
+  const [bankName, setBankName] = useState('MEEZAN BANK');
+  const [bankIban, setBankIban] = useState('PK14MEZN0003200115070230');
+  const [bankNote, setBankNote] = useState(
+    'After making the payment, kindly upload your receipt screenshot below and send the payment slip on WhatsApp.',
+  );
+
+  const [openGateway, setOpenGateway] = useState<'cod' | 'jazzcash' | 'bank' | null>('jazzcash');
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -52,8 +74,16 @@ export function SettingsManager({ onNotify }: { onNotify?: (msg: string) => void
           if (s.freeShippingThreshold !== undefined) setFreeShippingThreshold(String(s.freeShippingThreshold));
           if (s.estimatedDeliveryDays) setDeliveryDays(String(s.estimatedDeliveryDays));
           if (s.codEnabled !== undefined) setCodEnabled(Boolean(s.codEnabled));
+          if (s.codNote) setCodNote(String(s.codNote));
           if (s.jazzcashEnabled !== undefined) setJazzcashEnabled(Boolean(s.jazzcashEnabled));
-          if (s.easypaisaEnabled !== undefined) setEasypaisaEnabled(Boolean(s.easypaisaEnabled));
+          if (s.jazzcashAccountTitle) setJazzcashAccountTitle(String(s.jazzcashAccountTitle));
+          if (s.jazzcashAccountNumber) setJazzcashAccountNumber(String(s.jazzcashAccountNumber));
+          if (s.jazzcashNote) setJazzcashNote(String(s.jazzcashNote));
+          if (s.bankEnabled !== undefined) setBankEnabled(Boolean(s.bankEnabled));
+          if (s.bankAccountTitle) setBankAccountTitle(String(s.bankAccountTitle));
+          if (s.bankName) setBankName(String(s.bankName));
+          if (s.bankIban) setBankIban(String(s.bankIban));
+          if (s.bankNote) setBankNote(String(s.bankNote));
           setLoading(false);
         }
       })
@@ -88,8 +118,16 @@ export function SettingsManager({ onNotify }: { onNotify?: (msg: string) => void
         freeShippingThreshold: Number(freeShippingThreshold),
         estimatedDeliveryDays: deliveryDays,
         codEnabled,
+        codNote,
         jazzcashEnabled,
-        easypaisaEnabled,
+        jazzcashAccountTitle,
+        jazzcashAccountNumber,
+        jazzcashNote,
+        bankEnabled,
+        bankAccountTitle,
+        bankName,
+        bankIban,
+        bankNote,
       };
 
       const res = await fetch('/api/admin/settings', {
@@ -261,57 +299,318 @@ export function SettingsManager({ onNotify }: { onNotify?: (msg: string) => void
         </div>
       </div>
 
-      {/* Payment Gateways */}
+      {/* Payment Gateways & Options (Accordions) */}
       <div className="rounded-2xl border border-[#e7ecf0] bg-white p-6 shadow-[0_4px_18px_rgba(19,27,46,0.04)]">
         <div className="flex items-center gap-3 pb-4 border-b border-[#edf1f5]">
           <div className="flex size-10 items-center justify-center rounded-xl bg-[#e9ecf4] text-[#052263]">
             <Banknote size={20} />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-[#131b2e]">Payment Gateways & Options</h3>
-            <p className="text-xs text-[#7f8b97]">Enable payment methods visible on customer checkout</p>
+            <h3 className="text-base font-semibold text-[#131b2e]">Payment Gateways &amp; Options</h3>
+            <p className="text-xs text-[#7f8b97]">
+              Configure credentials, instructions, and enable/disable payment methods shown on checkout
+            </p>
           </div>
         </div>
 
         <div className="mt-5 space-y-3 text-xs">
-          <label className="flex items-center justify-between rounded-xl border border-[#e5ebf1] p-3.5 cursor-pointer hover:bg-[#fafcfd]">
-            <div>
-              <p className="font-semibold text-[#202a3c]">Cash on Delivery (COD)</p>
-              <p className="text-[11px] text-[#788694]">Pay with cash upon nationwide delivery across Pakistan.</p>
-            </div>
-            <input
-              type="checkbox"
-              checked={codEnabled}
-              onChange={(e) => setCodEnabled(e.target.checked)}
-              className="size-4 accent-[#052263]"
-            />
-          </label>
+          {/* 1. Cash on Delivery (COD) Accordion */}
+          <div className="overflow-hidden rounded-xl border border-[#e5ebf1] bg-white transition">
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => setOpenGateway(openGateway === 'cod' ? null : 'cod')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setOpenGateway(openGateway === 'cod' ? null : 'cod');
+                }
+              }}
+              className="flex items-center justify-between gap-3 p-4 cursor-pointer hover:bg-[#fafcfd] transition"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#f2f5f9] text-[#052263]">
+                  <Banknote size={17} />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="font-semibold text-[#202a3c]">Cash on Delivery (COD)</p>
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                        codEnabled ? 'bg-[#eaf7f0] text-[#1b7a54]' : 'bg-[#f1f4f7] text-[#6d7a88]',
+                      )}
+                    >
+                      {codEnabled ? 'Enabled' : 'Disabled'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#788694] truncate">
+                    Pay with cash upon nationwide delivery across Pakistan.
+                  </p>
+                </div>
+              </div>
 
-          <label className="flex items-center justify-between rounded-xl border border-[#e5ebf1] p-3.5 cursor-pointer hover:bg-[#fafcfd]">
-            <div>
-              <p className="font-semibold text-[#202a3c]">JazzCash Gateway</p>
-              <p className="text-[11px] text-[#788694]">Accept JazzCash mobile wallets and debit/credit cards.</p>
+              <div className="flex items-center gap-3 shrink-0" onClick={(e) => e.stopPropagation()}>
+                <label className="relative inline-flex cursor-pointer items-center">
+                  <input
+                    type="checkbox"
+                    checked={codEnabled}
+                    onChange={(e) => setCodEnabled(e.target.checked)}
+                    className="peer sr-only"
+                  />
+                  <div className="h-5 w-9 rounded-full bg-[#d3dce6] transition peer-checked:bg-[#052263] after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-all peer-checked:after:translate-x-4" />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setOpenGateway(openGateway === 'cod' ? null : 'cod')}
+                  aria-label="Toggle COD settings"
+                  className="rounded-lg p-1 text-[#637282] hover:bg-[#eef2f6]"
+                >
+                  <ChevronDown
+                    size={16}
+                    className={cn('transition-transform duration-200', openGateway === 'cod' && 'rotate-180')}
+                  />
+                </button>
+              </div>
             </div>
-            <input
-              type="checkbox"
-              checked={jazzcashEnabled}
-              onChange={(e) => setJazzcashEnabled(e.target.checked)}
-              className="size-4 accent-[#052263]"
-            />
-          </label>
 
-          <label className="flex items-center justify-between rounded-xl border border-[#e5ebf1] p-3.5 cursor-pointer hover:bg-[#fafcfd]">
-            <div>
-              <p className="font-semibold text-[#202a3c]">EasyPaisa Payment Gateway</p>
-              <p className="text-[11px] text-[#788694]">Allow direct checkout with EasyPaisa accounts.</p>
+            {openGateway === 'cod' && (
+              <div className="border-t border-[#edf1f5] bg-[#fafcfd] p-4 space-y-3">
+                <div>
+                  <label className="block font-semibold text-[#293447] mb-1.5">
+                    Customer Checkout Note
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={codNote}
+                    onChange={(e) => setCodNote(e.target.value)}
+                    placeholder="Instructions or city availability for Cash on Delivery..."
+                    className="w-full rounded-xl border border-[#dbe4eb] bg-white p-3 text-[#1d2739] outline-none focus:ring-2 focus:ring-[#052263]/15"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 2. JazzCash Accordion */}
+          <div className="overflow-hidden rounded-xl border border-[#e5ebf1] bg-white transition">
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => setOpenGateway(openGateway === 'jazzcash' ? null : 'jazzcash')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setOpenGateway(openGateway === 'jazzcash' ? null : 'jazzcash');
+                }
+              }}
+              className="flex items-center justify-between gap-3 p-4 cursor-pointer hover:bg-[#fafcfd] transition"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#f2f5f9] text-[#052263]">
+                  <Smartphone size={17} />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="font-semibold text-[#202a3c]">JazzCash</p>
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                        jazzcashEnabled ? 'bg-[#eaf7f0] text-[#1b7a54]' : 'bg-[#f1f4f7] text-[#6d7a88]',
+                      )}
+                    >
+                      {jazzcashEnabled ? 'Enabled' : 'Disabled'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#788694] truncate">
+                    {jazzcashAccountTitle} · {jazzcashAccountNumber}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 shrink-0" onClick={(e) => e.stopPropagation()}>
+                <label className="relative inline-flex cursor-pointer items-center">
+                  <input
+                    type="checkbox"
+                    checked={jazzcashEnabled}
+                    onChange={(e) => setJazzcashEnabled(e.target.checked)}
+                    className="peer sr-only"
+                  />
+                  <div className="h-5 w-9 rounded-full bg-[#d3dce6] transition peer-checked:bg-[#052263] after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-all peer-checked:after:translate-x-4" />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setOpenGateway(openGateway === 'jazzcash' ? null : 'jazzcash')}
+                  aria-label="Toggle JazzCash settings"
+                  className="rounded-lg p-1 text-[#637282] hover:bg-[#eef2f6]"
+                >
+                  <ChevronDown
+                    size={16}
+                    className={cn('transition-transform duration-200', openGateway === 'jazzcash' && 'rotate-180')}
+                  />
+                </button>
+              </div>
             </div>
-            <input
-              type="checkbox"
-              checked={easypaisaEnabled}
-              onChange={(e) => setEasypaisaEnabled(e.target.checked)}
-              className="size-4 accent-[#052263]"
-            />
-          </label>
+
+            {openGateway === 'jazzcash' && (
+              <div className="border-t border-[#edf1f5] bg-[#fafcfd] p-4 space-y-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block font-semibold text-[#293447] mb-1.5">
+                      Account Title
+                    </label>
+                    <input
+                      type="text"
+                      value={jazzcashAccountTitle}
+                      onChange={(e) => setJazzcashAccountTitle(e.target.value)}
+                      placeholder="e.g. Medixa Essentials"
+                      className="h-10 w-full rounded-xl border border-[#dbe4eb] bg-white px-3 text-[#1d2739] outline-none focus:ring-2 focus:ring-[#052263]/15"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-[#293447] mb-1.5">
+                      JazzCash Number / IBAN
+                    </label>
+                    <input
+                      type="text"
+                      value={jazzcashAccountNumber}
+                      onChange={(e) => setJazzcashAccountNumber(e.target.value)}
+                      placeholder="e.g. 0343 5114065"
+                      className="h-10 w-full rounded-xl border border-[#dbe4eb] bg-white px-3 text-[#1d2739] outline-none focus:ring-2 focus:ring-[#052263]/15"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#293447] mb-1.5">
+                    Payment Instructions
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={jazzcashNote}
+                    onChange={(e) => setJazzcashNote(e.target.value)}
+                    placeholder="Instructions displayed to customers when selecting JazzCash..."
+                    className="w-full rounded-xl border border-[#dbe4eb] bg-white p-3 text-[#1d2739] outline-none focus:ring-2 focus:ring-[#052263]/15"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 3. Bank Account Accordion */}
+          <div className="overflow-hidden rounded-xl border border-[#e5ebf1] bg-white transition">
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => setOpenGateway(openGateway === 'bank' ? null : 'bank')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setOpenGateway(openGateway === 'bank' ? null : 'bank');
+                }
+              }}
+              className="flex items-center justify-between gap-3 p-4 cursor-pointer hover:bg-[#fafcfd] transition"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#f2f5f9] text-[#052263]">
+                  <Building2 size={17} />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="font-semibold text-[#202a3c]">Bank Account (Bank Deposit)</p>
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                        bankEnabled ? 'bg-[#eaf7f0] text-[#1b7a54]' : 'bg-[#f1f4f7] text-[#6d7a88]',
+                      )}
+                    >
+                      {bankEnabled ? 'Enabled' : 'Disabled'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#788694] truncate">
+                    {bankName} · {bankAccountTitle} ({bankIban})
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 shrink-0" onClick={(e) => e.stopPropagation()}>
+                <label className="relative inline-flex cursor-pointer items-center">
+                  <input
+                    type="checkbox"
+                    checked={bankEnabled}
+                    onChange={(e) => setBankEnabled(e.target.checked)}
+                    className="peer sr-only"
+                  />
+                  <div className="h-5 w-9 rounded-full bg-[#d3dce6] transition peer-checked:bg-[#052263] after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-all peer-checked:after:translate-x-4" />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setOpenGateway(openGateway === 'bank' ? null : 'bank')}
+                  aria-label="Toggle Bank Account settings"
+                  className="rounded-lg p-1 text-[#637282] hover:bg-[#eef2f6]"
+                >
+                  <ChevronDown
+                    size={16}
+                    className={cn('transition-transform duration-200', openGateway === 'bank' && 'rotate-180')}
+                  />
+                </button>
+              </div>
+            </div>
+
+            {openGateway === 'bank' && (
+              <div className="border-t border-[#edf1f5] bg-[#fafcfd] p-4 space-y-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block font-semibold text-[#293447] mb-1.5">
+                      Account Title
+                    </label>
+                    <input
+                      type="text"
+                      value={bankAccountTitle}
+                      onChange={(e) => setBankAccountTitle(e.target.value)}
+                      placeholder="e.g. Medixa Essentials"
+                      className="h-10 w-full rounded-xl border border-[#dbe4eb] bg-white px-3 text-[#1d2739] outline-none focus:ring-2 focus:ring-[#052263]/15"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-[#293447] mb-1.5">
+                      Bank Name
+                    </label>
+                    <input
+                      type="text"
+                      value={bankName}
+                      onChange={(e) => setBankName(e.target.value)}
+                      placeholder="e.g. MEEZAN BANK"
+                      className="h-10 w-full rounded-xl border border-[#dbe4eb] bg-white px-3 text-[#1d2739] outline-none focus:ring-2 focus:ring-[#052263]/15"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block font-semibold text-[#293447] mb-1.5">
+                      IBAN / Account Number
+                    </label>
+                    <input
+                      type="text"
+                      value={bankIban}
+                      onChange={(e) => setBankIban(e.target.value)}
+                      placeholder="e.g. PK14MEZN0003200115070230"
+                      className="h-10 w-full rounded-xl border border-[#dbe4eb] bg-white px-3 font-mono text-[#1d2739] outline-none focus:ring-2 focus:ring-[#052263]/15"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#293447] mb-1.5">
+                    Payment Instructions
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={bankNote}
+                    onChange={(e) => setBankNote(e.target.value)}
+                    placeholder="Instructions displayed to customers when selecting Bank Account..."
+                    className="w-full rounded-xl border border-[#dbe4eb] bg-white p-3 text-[#1d2739] outline-none focus:ring-2 focus:ring-[#052263]/15"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

@@ -33,44 +33,72 @@ export async function GET(request: NextRequest) {
       where: whereClause,
       include: {
         items: true,
+        transactions: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
       },
       orderBy: { createdAt: 'desc' },
       take: 100,
     });
 
-    const formatted = orders.map((o) => ({
-      id: o.id,
-      orderNumber: o.orderNumber,
-      customerName: o.shipFullName,
-      customerEmail: o.email,
-      customerPhone: o.phone,
-      status: o.status,
-      paymentMethod: o.paymentMethod,
-      paymentStatus: o.paymentStatus,
-      total: Number(o.total),
-      subtotal: Number(o.subtotal),
-      shippingFee: Number(o.shippingFee),
-      discount: Number(o.discount),
-      itemCount: o.items.reduce((acc, it) => acc + it.quantity, 0),
-      items: o.items.map((it) => ({
-        id: it.id,
-        title: it.title,
-        sku: it.sku,
-        size: it.size || 'M',
-        color: it.color || 'Standard',
-        price: Number(it.price),
-        quantity: it.quantity,
-        total: Number(it.subtotal),
-      })),
-      shippingAddress: {
-        street: o.shipLine1,
-        city: o.shipCity,
-        state: o.shipProvince,
-      },
-      trackingNumber: null,
-      notes: o.notes,
-      createdAt: o.createdAt.toISOString(),
-    }));
+    const formatted = orders.map((o) => {
+      const latestTx = o.transactions[0];
+      const raw = (latestTx?.rawResponse as Record<string, unknown> | null) || null;
+      const receiptUrl =
+        (raw?.receiptUrl ? String(raw.receiptUrl) : null) || latestTx?.gatewayRef || null;
+      const resolvedPaymentMethod =
+        raw?.paymentOption === 'BANK_DEPOSIT' || o.notes?.includes('[Payment: Bank Deposit]')
+          ? 'BANK_DEPOSIT'
+          : raw?.paymentOption === 'JAZZCASH' ||
+              o.notes?.includes('[Payment: JazzCash]') ||
+              o.paymentMethod === 'JAZZCASH'
+            ? 'JAZZCASH'
+            : o.paymentMethod;
+
+      return {
+        id: o.id,
+        orderNumber: o.orderNumber,
+        customerName: o.shipFullName,
+        customerEmail: o.email,
+        customerPhone: o.phone,
+        status: o.status,
+        paymentMethod: resolvedPaymentMethod,
+        paymentStatus: o.paymentStatus,
+        total: Number(o.total),
+        subtotal: Number(o.subtotal),
+        shippingFee: Number(o.shippingFee),
+        discount: Number(o.discount),
+        itemCount: o.items.reduce((acc, it) => acc + it.quantity, 0),
+        items: o.items.map((it) => ({
+          id: it.id,
+          title: it.title,
+          sku: it.sku,
+          size: it.size || 'M',
+          color: it.color || 'Standard',
+          price: Number(it.price),
+          quantity: it.quantity,
+          total: Number(it.subtotal),
+        })),
+        shippingAddress: {
+          street: o.shipLine1,
+          city: o.shipCity,
+          state: o.shipProvince,
+        },
+        trackingNumber: null,
+        notes: o.notes,
+        receipt: receiptUrl
+          ? {
+              url: receiptUrl,
+              senderName: raw?.senderName ? String(raw.senderName) : o.shipFullName,
+              senderEmail: raw?.senderEmail ? String(raw.senderEmail) : o.email,
+              senderWhatsapp: raw?.senderWhatsapp ? String(raw.senderWhatsapp) : o.phone,
+              paymentOption: raw?.paymentOption ? String(raw.paymentOption) : o.paymentMethod,
+            }
+          : null,
+        createdAt: o.createdAt.toISOString(),
+      };
+    });
 
     return NextResponse.json({ orders: formatted });
   } catch (err) {

@@ -30,8 +30,16 @@ export async function GET() {
       freeShippingThreshold: 10000,
       estimatedDeliveryDays: '3-5 Working Days',
       codEnabled: true,
+      codNote: 'Cash on Delivery is available in Lahore & Islamabad. Customers from other cities, please avail the bank transfer facility. Pay in cash when your order arrives at your doorstep.',
       jazzcashEnabled: true,
-      easypaisaEnabled: true,
+      jazzcashAccountTitle: 'Medixa Essentials',
+      jazzcashAccountNumber: '0343 5114065',
+      jazzcashNote: 'Send payment to our JazzCash account and upload your payment receipt screenshot below.',
+      bankEnabled: true,
+      bankAccountTitle: 'Medixa Essentials',
+      bankName: 'MEEZAN BANK',
+      bankIban: 'PK14MEZN0003200115070230',
+      bankNote: 'After making the payment, kindly upload your receipt screenshot below and send the payment slip on WhatsApp.',
       ...map,
     };
 

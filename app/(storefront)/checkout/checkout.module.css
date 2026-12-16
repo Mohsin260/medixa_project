@@ -413,6 +413,142 @@
   background: #eef1f8;
 }
 
+/* Payment Receipt Confirmation Form */
+.receiptCard {
+  background: #ffffff;
+  border: 1px solid #d7e2ec;
+  border-radius: 10px;
+  padding: 18px;
+  margin-top: 14px;
+  box-shadow: 0 2px 10px rgba(5, 34, 99, 0.04);
+}
+
+.receiptCardTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #052263;
+  margin: 0 0 4px;
+}
+
+.receiptCardSub {
+  font-size: 12px;
+  color: #5b6978;
+  margin: 0 0 14px;
+}
+
+.receiptFieldGroup {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 640px) {
+  .receiptFieldGroup {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.receiptFieldFull {
+  grid-column: 1 / -1;
+}
+
+.receiptDropzone {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.receiptDropzone:hover,
+.receiptDropzoneActive {
+  border-color: #052263;
+  background: #eef3fb;
+}
+
+.receiptPreviewWrap {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #d1fae5;
+  background: #ecfdf5;
+  border-radius: 8px;
+}
+
+.receiptThumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid #a7f3d0;
+  background: #ffffff;
+}
+
+.receiptActionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.btnWhatsappSlip {
+  background: #16a34a;
+  color: #ffffff;
+  border: none;
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.2s;
+}
+
+.btnWhatsappSlip:hover {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.btnSubmitReceipt {
+  flex: 1;
+  min-width: 180px;
+  background: #052263;
+  color: #ffffff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.2s;
+}
+
+.btnSubmitReceipt:hover:not(:disabled) {
+  background: #031849;
+}
+
+.btnSubmitReceipt:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 /* Billing Address Group */
 .billingGroup {
   border: 1px solid #d1d5db;

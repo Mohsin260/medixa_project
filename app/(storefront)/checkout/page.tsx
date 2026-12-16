@@ -1,10 +1,43 @@
 'use client';
 
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useEffect, useRef, type FormEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Upload, CheckCircle2, FileText, Trash2 } from 'lucide-react';
 import { useCart } from '@/lib/cart';
 import styles from './checkout.module.css';
+
+interface StorePaymentSettings {
+  whatsapp: string;
+  codEnabled: boolean;
+  codNote: string;
+  jazzcashEnabled: boolean;
+  jazzcashAccountTitle: string;
+  jazzcashAccountNumber: string;
+  jazzcashNote: string;
+  bankEnabled: boolean;
+  bankAccountTitle: string;
+  bankName: string;
+  bankIban: string;
+  bankNote: string;
+}
+
+const DEFAULT_STORE_SETTINGS: StorePaymentSettings = {
+  whatsapp: '+92 343 5114065',
+  codEnabled: true,
+  codNote:
+    'Cash on Delivery is available in Lahore & Islamabad. Customers from other cities, please avail the bank transfer facility. Pay in cash when your order arrives at your doorstep.',
+  jazzcashEnabled: true,
+  jazzcashAccountTitle: 'Medixa Essentials',
+  jazzcashAccountNumber: '0343 5114065',
+  jazzcashNote: 'Send payment to our JazzCash account and upload your payment receipt screenshot below.',
+  bankEnabled: true,
+  bankAccountTitle: 'Medixa Essentials',
+  bankName: 'MEEZAN BANK',
+  bankIban: 'PK14MEZN0003200115070230',
+  bankNote:
+    'After making the payment, kindly upload your receipt screenshot below and send the payment slip on WhatsApp.',
+};
 
 const PAKISTAN_PROVINCES = [
   'Punjab',
@@ -54,15 +87,29 @@ export default function CheckoutPage() {
 
   // Payment states: 'BANK_DEPOSIT' (default on medixa.pk) | 'COD' | 'JAZZCASH'
   const [paymentMethod, setPaymentMethod] = useState<'BANK_DEPOSIT' | 'COD' | 'JAZZCASH'>('BANK_DEPOSIT');
+  const [storeSettings, setStoreSettings] = useState<StorePaymentSettings>(DEFAULT_STORE_SETTINGS);
 
   // JazzCash readiness + gateway hand-off state
   const [jazzcashAvailability, setJazzcashAvailability] = useState<JazzCashAvailability | null>(null);
   const [redirectingToGateway, setRedirectingToGateway] = useState(false);
 
-  const jazzCashUnavailable =
-    paymentMethod === 'JAZZCASH' &&
-    jazzcashAvailability !== null &&
-    (!jazzcashAvailability.configured || !jazzcashAvailability.enabled);
+  // Payment Receipt Screenshot Form state (for Bank Deposit & JazzCash)
+  const receiptInputRef = useRef<HTMLInputElement>(null);
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [receiptUrl, setReceiptUrl] = useState('');
+  const [receiptFileName, setReceiptFileName] = useState('');
+  const [receiptFileType, setReceiptFileType] = useState('');
+  const [receiptUploading, setReceiptUploading] = useState(false);
+  const [receiptError, setReceiptError] = useState('');
+  const [receiptDragging, setReceiptDragging] = useState(false);
+  const [receiptFullName, setReceiptFullName] = useState('');
+  const [receiptEmail, setReceiptEmail] = useState('');
+  const [receiptWhatsapp, setReceiptWhatsapp] = useState('');
+  const [copiedJazzCash, setCopiedJazzCash] = useState(false);
+  const [whatsappHint, setWhatsappHint] = useState('');
+  const [showReceiptForm, setShowReceiptForm] = useState(false);
+  const [submittingReceipt, setSubmittingReceipt] = useState(false);
+  const [receiptSubmitted, setReceiptSubmitted] = useState(false);
 
   // Form states
   const [email, setEmail] = useState('');
@@ -161,10 +208,46 @@ export default function CheckoutPage() {
       .catch(() => {});
   }, []);
 
-  // Check whether the JazzCash merchant credentials are live. This is a
-  // secret-free readiness endpoint; if it is unavailable we let the order API
-  // produce the authoritative error instead of hiding the option silently.
   useEffect(() => {
+    fetch('/api/settings', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.settings) return;
+        const s = data.settings;
+        const next: StorePaymentSettings = {
+          whatsapp: String(s.whatsapp || DEFAULT_STORE_SETTINGS.whatsapp),
+          codEnabled: s.codEnabled !== false,
+          codNote: String(s.codNote || DEFAULT_STORE_SETTINGS.codNote),
+          jazzcashEnabled: s.jazzcashEnabled !== false,
+          jazzcashAccountTitle: String(s.jazzcashAccountTitle || DEFAULT_STORE_SETTINGS.jazzcashAccountTitle),
+          jazzcashAccountNumber: String(s.jazzcashAccountNumber || DEFAULT_STORE_SETTINGS.jazzcashAccountNumber),
+          jazzcashNote: String(s.jazzcashNote || DEFAULT_STORE_SETTINGS.jazzcashNote),
+          bankEnabled: s.bankEnabled !== false,
+          bankAccountTitle: String(s.bankAccountTitle || DEFAULT_STORE_SETTINGS.bankAccountTitle),
+          bankName: String(s.bankName || DEFAULT_STORE_SETTINGS.bankName),
+          bankIban: String(s.bankIban || DEFAULT_STORE_SETTINGS.bankIban),
+          bankNote: String(s.bankNote || DEFAULT_STORE_SETTINGS.bankNote),
+        };
+        setStoreSettings(next);
+
+        setPaymentMethod((prev) => {
+          if (prev === 'BANK_DEPOSIT' && !next.bankEnabled) {
+            if (next.codEnabled) return 'COD';
+            if (next.jazzcashEnabled) return 'JAZZCASH';
+          }
+          if (prev === 'COD' && !next.codEnabled) {
+            if (next.bankEnabled) return 'BANK_DEPOSIT';
+            if (next.jazzcashEnabled) return 'JAZZCASH';
+          }
+          if (prev === 'JAZZCASH' && !next.jazzcashEnabled) {
+            if (next.bankEnabled) return 'BANK_DEPOSIT';
+            if (next.codEnabled) return 'COD';
+          }
+          return prev;
+        });
+      })
+      .catch(() => {});
+
     fetch('/api/payments/jazzcash/status', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -179,11 +262,183 @@ export default function CheckoutPage() {
   }, []);
 
   const handleCopyBank = () => {
-    const text = `Account Title: Medixa Essentials\nBank: MEEZAN BANK\nIBAN: PK14MEZN0003200115070230\nWhatsApp: +92 343 5114065`;
+    const text = `Account Title: ${storeSettings.bankAccountTitle}\nBank: ${storeSettings.bankName}\nIBAN: ${storeSettings.bankIban}\nWhatsApp: ${storeSettings.whatsapp}`;
     navigator.clipboard?.writeText(text);
     setCopiedBank(true);
     setTimeout(() => setCopiedBank(false), 2500);
   };
+
+  const handleCopyJazzCash = () => {
+    const text = `Account Title: ${storeSettings.jazzcashAccountTitle}\nJazzCash Number: ${storeSettings.jazzcashAccountNumber}\nWhatsApp: ${storeSettings.whatsapp}`;
+    navigator.clipboard?.writeText(text);
+    setCopiedJazzCash(true);
+    setTimeout(() => setCopiedJazzCash(false), 2500);
+  };
+
+  const handleReceiptUpload = async (file: File | null | undefined) => {
+    if (!file) return;
+    setReceiptError('');
+    setWhatsappHint('');
+
+    if (file.size > 5 * 1024 * 1024) {
+      setReceiptError('File is too large. Maximum size is 5MB.');
+      return;
+    }
+
+    setReceiptFile(file);
+    setReceiptUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/orders/receipt', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to upload receipt.');
+      }
+      setReceiptUrl(data.url || '');
+      setReceiptFileName(data.filename || file.name);
+      setReceiptFileType(file.type || '');
+    } catch (err) {
+      setReceiptError(err instanceof Error ? err.message : 'Failed to upload receipt.');
+    } finally {
+      setReceiptUploading(false);
+      if (receiptInputRef.current) {
+        receiptInputRef.current.value = '';
+      }
+    }
+  };
+
+  const copyImageFileToClipboard = async (file: File): Promise<boolean> => {
+    if (
+      typeof window === 'undefined' ||
+      !file.type.startsWith('image/') ||
+      !navigator.clipboard?.write ||
+      typeof ClipboardItem === 'undefined'
+    ) {
+      return false;
+    }
+
+    try {
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return false;
+      ctx.drawImage(bitmap, 0, 0);
+      const pngBlob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((blob) => resolve(blob), 'image/png'),
+      );
+      if (!pngBlob) return false;
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleSendWhatsAppSlip = async (
+    methodLabel: string,
+    refOrderNumber?: string | null,
+    preCopiedImg?: boolean,
+  ) => {
+    const digits = storeSettings.whatsapp.replace(/[^\d]/g, '') || '923435114065';
+    const customerFull = receiptFullName.trim() || `${firstName} ${lastName}`.trim() || 'Customer';
+    const customerEmailVal = receiptEmail.trim() || email.trim() || 'N/A';
+    const customerWa = receiptWhatsapp.trim() || phone.trim() || 'N/A';
+    const amountVal = placed ? placedTotal : total;
+
+    const lines = [
+      `Hi Medixa, here is my ${methodLabel} payment slip:`,
+      refOrderNumber ? `Order Ref: ${refOrderNumber}` : null,
+      `Full Name: ${customerFull}`,
+      `Email Address: ${customerEmailVal}`,
+      `WhatsApp Number: ${customerWa}`,
+      `Amount: Rs ${amountVal.toLocaleString('en-PK')}`,
+    ].filter(Boolean);
+
+    const messageText = lines.join('\n');
+
+    // Copy screenshot image to clipboard so customer can paste (Ctrl+V) directly in WhatsApp Web
+    let copiedImg = Boolean(preCopiedImg);
+    if (!copiedImg && receiptFile) {
+      copiedImg = await copyImageFileToClipboard(receiptFile);
+    }
+
+    if (copiedImg) {
+      setWhatsappHint('WhatsApp Web opened & receipt screenshot copied! Press Ctrl+V in WhatsApp to paste the image.');
+    } else if (receiptFile) {
+      setWhatsappHint('WhatsApp Web opened! Please attach your receipt image in the WhatsApp chat.');
+    }
+
+    const isMobile =
+      typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const waUrl = isMobile
+      ? `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(messageText)}`
+      : `https://web.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(messageText)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleSubmitPaymentReceipt = async (e: FormEvent) => {
+    e.preventDefault();
+    setReceiptError('');
+
+    if (!receiptUrl) {
+      setReceiptError('Please upload your payment receipt screenshot or PDF first.');
+      return;
+    }
+
+    const senderName = receiptFullName.trim() || `${firstName} ${lastName}`.trim();
+    const senderEmail = receiptEmail.trim() || email.trim();
+    const senderWhatsapp = receiptWhatsapp.trim() || phone.trim();
+
+    if (!senderName || !senderEmail || !senderWhatsapp) {
+      setReceiptError('Please enter your Full Name, Email Address, and WhatsApp Number.');
+      return;
+    }
+
+    // Copy image to clipboard immediately while user click gesture is active
+    const copiedImg = receiptFile ? await copyImageFileToClipboard(receiptFile) : false;
+
+    setSubmittingReceipt(true);
+    try {
+      if (orderNumber) {
+        const res = await fetch('/api/orders/receipt', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderNumber,
+            receiptUrl,
+            senderName,
+            senderEmail,
+            senderWhatsapp,
+            paymentOption: paymentMethod,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to save payment receipt.');
+        }
+      }
+
+      setReceiptSubmitted(true);
+      await handleSendWhatsAppSlip(
+        paymentMethod === 'JAZZCASH' ? 'JazzCash' : 'Bank Deposit',
+        orderNumber,
+        copiedImg,
+      );
+    } catch (err) {
+      setReceiptError(err instanceof Error ? err.message : 'Failed to submit payment details.');
+    } finally {
+      setSubmittingReceipt(false);
+    }
+  };
+
+  const requiresReceipt = paymentMethod === 'BANK_DEPOSIT' || paymentMethod === 'JAZZCASH';
+  const missingReceipt = requiresReceipt && !receiptUrl;
 
   const handleSubmitOrder = async (e: FormEvent) => {
     e.preventDefault();
@@ -193,10 +448,10 @@ export default function CheckoutPage() {
       return;
     }
 
-    if (jazzCashUnavailable) {
-      setError(
-        'JazzCash online payments are not live yet. Please choose Bank Deposit or Cash on Delivery.',
-      );
+    if (requiresReceipt && !receiptUrl) {
+      const msg = 'Please upload your payment receipt screenshot before completing your order.';
+      setReceiptError(msg);
+      setError(msg);
       return;
     }
 
@@ -268,6 +523,10 @@ export default function CheckoutPage() {
           newsletter: newsOffers || whatsappOffers,
           notes,
           paymentMethod,
+          receiptUrl,
+          receiptWhatsapp: receiptWhatsapp.trim() || phone.trim(),
+          receiptName: receiptFullName.trim() || fullName,
+          receiptEmail: receiptEmail.trim() || email.trim(),
           items: items.map((it) => ({
             productId: it.slug,
             slug: it.slug,
@@ -284,27 +543,6 @@ export default function CheckoutPage() {
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || 'Failed to complete order. Please try again.');
-      }
-
-      if (paymentMethod === 'JAZZCASH') {
-        if (!data.paymentToken) {
-          throw new Error(
-            'Online payment could not be started because the payment session is unavailable. Your order was not charged.',
-          );
-        }
-
-        // The order now exists on the server. Empty the cart before leaving so a
-        // customer who returns to the storefront does not accidentally reorder.
-        clearCart();
-        setRedirectingToGateway(true);
-
-        // A native form POST keeps the signed gateway fields out of client-side
-        // routing code and lets the browser follow JazzCash's 200 HTML response.
-        submitHiddenForm('/api/payments/jazzcash/initiate', {
-          orderNumber: String(data.orderNumber),
-          paymentToken: String(data.paymentToken),
-        });
-        return;
       }
 
       setOrderNumber(data.orderNumber);
@@ -352,6 +590,178 @@ export default function CheckoutPage() {
       setCreatingAccount(false);
     }
   };
+
+  const renderReceiptForm = (methodLabel: string) => (
+    <div className={styles.receiptCard}>
+      <h3 className={styles.receiptCardTitle}>Confirm Your Payment</h3>
+      <p className={styles.receiptCardSub}>
+        Upload your {methodLabel} payment receipt screenshot and send the slip on WhatsApp so we can verify your order quickly.
+      </p>
+
+      <div className={styles.receiptFieldGroup}>
+        <div className={styles.field}>
+          <label className={styles.inputLabel} htmlFor="receipt-full-name">
+            Full Name
+          </label>
+          <input
+            id="receipt-full-name"
+            type="text"
+            className={styles.inputField}
+            placeholder="Dr. Ayesha Khan"
+            value={receiptFullName || `${firstName} ${lastName}`.trim()}
+            onChange={(e) => setReceiptFullName(e.target.value)}
+          />
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.inputLabel} htmlFor="receipt-email">
+            Email Address
+          </label>
+          <input
+            id="receipt-email"
+            type="email"
+            className={styles.inputField}
+            placeholder="name@example.com"
+            value={receiptEmail || email}
+            onChange={(e) => setReceiptEmail(e.target.value)}
+          />
+        </div>
+
+        <div className={`${styles.field} ${styles.receiptFieldFull}`}>
+          <label className={styles.inputLabel} htmlFor="receipt-whatsapp">
+            WhatsApp Number
+          </label>
+          <input
+            id="receipt-whatsapp"
+            type="tel"
+            className={styles.inputField}
+            placeholder="+92 300 1234567"
+            value={receiptWhatsapp || phone}
+            onChange={(e) => setReceiptWhatsapp(e.target.value)}
+          />
+        </div>
+
+        <div className={`${styles.field} ${styles.receiptFieldFull}`}>
+          <span className={styles.inputLabel}>Upload Payment Receipt</span>
+          <input
+            ref={receiptInputRef}
+            id="receipt"
+            type="file"
+            accept="image/*,.pdf"
+            className="sr-only"
+            style={{ display: 'none' }}
+            onChange={(e) => handleReceiptUpload(e.target.files?.[0])}
+          />
+
+          {!receiptUrl ? (
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label="Upload payment receipt"
+              onClick={() => receiptInputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  receiptInputRef.current?.click();
+                }
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setReceiptDragging(true);
+              }}
+              onDragLeave={(e) => {
+                e.preventDefault();
+                setReceiptDragging(false);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                setReceiptDragging(false);
+                handleReceiptUpload(e.dataTransfer.files?.[0]);
+              }}
+              className={`${styles.receiptDropzone} ${receiptDragging ? styles.receiptDropzoneActive : ''}`}
+            >
+              <Upload size={28} style={{ color: '#052263', marginBottom: 8 }} aria-hidden="true" />
+              <div style={{ fontSize: 13, color: '#475569' }}>
+                <span style={{ fontWeight: 600, color: '#052263' }}>
+                  {receiptUploading ? 'Uploading receipt…' : 'Upload a file'}
+                </span>{' '}
+                {!receiptUploading && 'or drag and drop'}
+              </div>
+              <p style={{ fontSize: 11, color: '#64748b', margin: '4px 0 0' }}>
+                PNG, JPG, WEBP, PDF up to 5MB
+              </p>
+            </div>
+          ) : (
+            <div className={styles.receiptPreviewWrap}>
+              {receiptFileType === 'application/pdf' || receiptUrl.toLowerCase().endsWith('.pdf') ? (
+                <div
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 6,
+                    background: '#ffffff',
+                    border: '1px solid #a7f3d0',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#052263',
+                    flexShrink: 0,
+                  }}
+                >
+                  <FileText size={22} />
+                </div>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={receiptUrl} alt="Payment receipt preview" className={styles.receiptThumb} />
+              )}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, color: '#065f46' }}>
+                  <CheckCircle2 size={14} />
+                  <span>Receipt Uploaded</span>
+                </div>
+                <p style={{ margin: '2px 0 0', fontSize: 11, color: '#047857', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {receiptFileName || 'Payment receipt'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setReceiptFile(null);
+                  setReceiptUrl('');
+                  setReceiptFileName('');
+                  setReceiptFileType('');
+                  setWhatsappHint('');
+                }}
+                aria-label="Remove receipt"
+                style={{
+                  background: '#ffffff',
+                  border: '1px solid #fecaca',
+                  color: '#dc2626',
+                  borderRadius: 6,
+                  padding: '6px 8px',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                }}
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          )}
+
+          {receiptError && (
+            <p style={{ margin: '6px 0 0', fontSize: 12, color: '#dc2626', fontWeight: 600 }}>{receiptError}</p>
+          )}
+
+          {!receiptUrl && !receiptError && (
+            <p style={{ margin: '8px 0 0', fontSize: 12, color: '#b45309', fontWeight: 500 }}>
+              * Required: Please upload your {methodLabel} payment receipt screenshot above before submitting your order.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className={styles.checkoutWrapper}>
@@ -455,8 +865,38 @@ export default function CheckoutPage() {
           )}
           <p className={styles.successText}>
             Your order has been placed successfully. A confirmation message and tracking details have
-            been logged. For bank transfer, please share your receipt on WhatsApp (+92 343 5114065).
+            been logged.{' '}
+            {(paymentMethod === 'BANK_DEPOSIT' || paymentMethod === 'JAZZCASH') &&
+              receiptUrl &&
+              'Your payment receipt has been attached to your order for verification by our team.'}
           </p>
+
+          {/* Temporarily disabled: WhatsApp slip sending option
+          {(paymentMethod === 'BANK_DEPOSIT' || paymentMethod === 'JAZZCASH') && (
+            <div style={{ marginBottom: 16 }}>
+              <button
+                type="button"
+                onClick={() =>
+                  handleSendWhatsAppSlip(
+                    paymentMethod === 'JAZZCASH' ? 'JazzCash' : 'Bank Deposit',
+                    orderNumber,
+                  )
+                }
+                className={styles.btnWhatsappSlip}
+                style={{ padding: '11px 20px', fontSize: 13 }}
+              >
+                <i className="fa fa-whatsapp" aria-hidden="true" />
+                Send Payment Slip on WhatsApp ({storeSettings.whatsapp})
+              </button>
+
+              {whatsappHint && (
+                <p style={{ margin: '8px 0 0', fontSize: 12, color: '#15803d', fontWeight: 500 }}>
+                  {whatsappHint}
+                </p>
+              )}
+            </div>
+          )}
+          */}
 
           <div className={styles.successCard}>
             <span style={{ fontSize: 14, color: '#4b5563' }}>Payment Total</span>
@@ -807,191 +1247,173 @@ export default function CheckoutPage() {
               <p className={styles.sectionSubtitle}>All transactions are secure and encrypted.</p>
 
               <div className={styles.paymentContainer}>
-                {/* 1. Bank Deposit (Exact Medixa layout & details) */}
-                <div className={styles.paymentItem}>
-                  <div
-                    className={`${styles.paymentHeader} ${paymentMethod === 'BANK_DEPOSIT' ? styles.paymentHeaderSelected : ''}`}
-                    onClick={() => setPaymentMethod('BANK_DEPOSIT')}
-                  >
-                    <div className={styles.paymentLabelWrap}>
-                      <input
-                        type="radio"
-                        id="pay-bank"
-                        name="paymentMethod"
-                        value="BANK_DEPOSIT"
-                        checked={paymentMethod === 'BANK_DEPOSIT'}
-                        onChange={() => setPaymentMethod('BANK_DEPOSIT')}
-                        className={styles.paymentRadio}
-                      />
-                      <label htmlFor="pay-bank" className={styles.paymentLabelText}>
-                        Bank Deposit
-                      </label>
-                    </div>
-                    <div className={styles.paymentIcons}>
-                      <i className="fa fa-university" aria-hidden="true" />
-                    </div>
-                  </div>
-
-                  {paymentMethod === 'BANK_DEPOSIT' && (
-                    <div className={styles.paymentCollapse}>
-                      <div className={styles.bankNoticeCard}>
-                        <div style={{ fontWeight: 700, color: '#052263', marginBottom: 10 }}>
-                          Payment Information:
-                        </div>
-                        <div className={styles.bankRow}>
-                          <span className={styles.bankLabel}>Account Title:</span>
-                          <span className={styles.bankValue}>Medixa Essentials</span>
-                        </div>
-                        <div className={styles.bankRow}>
-                          <span className={styles.bankLabel}>Bank:</span>
-                          <span className={styles.bankValue}>MEEZAN BANK</span>
-                        </div>
-                        <div className={styles.bankRow}>
-                          <span className={styles.bankLabel}>IBAN:</span>
-                          <span className={styles.bankValue}>PK14MEZN0003200115070230</span>
-                        </div>
-
-                        <p className={styles.bankNoticeText}>
-                          After making the payment, kindly send the payment slip on WhatsApp:
-                          <br />
-                          <strong style={{ color: '#052263' }}>+92 343 5114065</strong>
-                        </p>
-
-                        <div className={styles.bankActionButtons}>
-                          <button
-                            type="button"
-                            onClick={handleCopyBank}
-                            className={styles.btnSecondarySmall}
-                          >
-                            <i className="fa fa-clone" aria-hidden="true" />
-                            {copiedBank ? 'Details Copied!' : 'Copy Bank Details'}
-                          </button>
-                          <a
-                            href="https://wa.me/923435114065?text=Hi%20Medixa%2C%20here%20is%20my%20payment%20slip%20for%20order."
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.btnSecondarySmall}
-                          >
-                            <i className="fa fa-whatsapp" aria-hidden="true" />
-                            WhatsApp Slip (+92 343 5114065)
-                          </a>
-                        </div>
+                {/* 1. Bank Deposit (Dynamic Admin Credentials + Receipt Form) */}
+                {storeSettings.bankEnabled && (
+                  <div className={styles.paymentItem}>
+                    <div
+                      className={`${styles.paymentHeader} ${paymentMethod === 'BANK_DEPOSIT' ? styles.paymentHeaderSelected : ''}`}
+                      onClick={() => setPaymentMethod('BANK_DEPOSIT')}
+                    >
+                      <div className={styles.paymentLabelWrap}>
+                        <input
+                          type="radio"
+                          id="pay-bank"
+                          name="paymentMethod"
+                          value="BANK_DEPOSIT"
+                          checked={paymentMethod === 'BANK_DEPOSIT'}
+                          onChange={() => setPaymentMethod('BANK_DEPOSIT')}
+                          className={styles.paymentRadio}
+                        />
+                        <label htmlFor="pay-bank" className={styles.paymentLabelText}>
+                          Bank Account (Bank Deposit)
+                        </label>
                       </div>
-
-                      <p style={{ margin: '8px 0 0', fontSize: 12, color: '#4b5563', lineHeight: 1.5 }}>
-                        Cash on Delivery is available in Lahore &amp; Islamabad. Customers from other cities,
-                        please avail the bank transfer facility.
-                        <br />
-                        <em>Thank you for choosing Medixa Scrubs.</em>
-                      </p>
+                      <div className={styles.paymentIcons}>
+                        <i className="fa fa-university" aria-hidden="true" />
+                      </div>
                     </div>
-                  )}
-                </div>
+
+                    {paymentMethod === 'BANK_DEPOSIT' && (
+                      <div className={styles.paymentCollapse}>
+                        <div className={styles.bankNoticeCard}>
+                          <div style={{ fontWeight: 700, color: '#052263', marginBottom: 10 }}>
+                            Bank Account Information:
+                          </div>
+                          <div className={styles.bankRow}>
+                            <span className={styles.bankLabel}>Account Title:</span>
+                            <span className={styles.bankValue}>{storeSettings.bankAccountTitle}</span>
+                          </div>
+                          <div className={styles.bankRow}>
+                            <span className={styles.bankLabel}>Bank:</span>
+                            <span className={styles.bankValue}>{storeSettings.bankName}</span>
+                          </div>
+                          <div className={styles.bankRow}>
+                            <span className={styles.bankLabel}>IBAN / Account #:</span>
+                            <span className={styles.bankValue}>{storeSettings.bankIban}</span>
+                          </div>
+
+                          <p className={styles.bankNoticeText}>
+                            {storeSettings.bankNote}
+                            <br />
+                            WhatsApp: <strong style={{ color: '#052263' }}>{storeSettings.whatsapp}</strong>
+                          </p>
+
+                          <div className={styles.bankActionButtons}>
+                            <button
+                              type="button"
+                              onClick={handleCopyBank}
+                              className={styles.btnSecondarySmall}
+                            >
+                              <i className="fa fa-clone" aria-hidden="true" />
+                              {copiedBank ? 'Details Copied!' : 'Copy Bank Details'}
+                            </button>
+                          </div>
+                        </div>
+
+                        {renderReceiptForm('Bank Deposit')}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* 2. Cash on Delivery (COD) */}
-                <div className={styles.paymentItem}>
-                  <div
-                    className={`${styles.paymentHeader} ${paymentMethod === 'COD' ? styles.paymentHeaderSelected : ''}`}
-                    onClick={() => setPaymentMethod('COD')}
-                  >
-                    <div className={styles.paymentLabelWrap}>
-                      <input
-                        type="radio"
-                        id="pay-cod"
-                        name="paymentMethod"
-                        value="COD"
-                        checked={paymentMethod === 'COD'}
-                        onChange={() => setPaymentMethod('COD')}
-                        className={styles.paymentRadio}
-                      />
-                      <label htmlFor="pay-cod" className={styles.paymentLabelText}>
-                        Cash on Delivery (COD)
-                      </label>
+                {storeSettings.codEnabled && (
+                  <div className={styles.paymentItem}>
+                    <div
+                      className={`${styles.paymentHeader} ${paymentMethod === 'COD' ? styles.paymentHeaderSelected : ''}`}
+                      onClick={() => setPaymentMethod('COD')}
+                    >
+                      <div className={styles.paymentLabelWrap}>
+                        <input
+                          type="radio"
+                          id="pay-cod"
+                          name="paymentMethod"
+                          value="COD"
+                          checked={paymentMethod === 'COD'}
+                          onChange={() => setPaymentMethod('COD')}
+                          className={styles.paymentRadio}
+                        />
+                        <label htmlFor="pay-cod" className={styles.paymentLabelText}>
+                          Cash on Delivery (COD)
+                        </label>
+                      </div>
+                      <div className={styles.paymentIcons}>
+                        <i className="fa fa-money" aria-hidden="true" />
+                      </div>
                     </div>
-                    <div className={styles.paymentIcons}>
-                      <i className="fa fa-money" aria-hidden="true" />
-                    </div>
+
+                    {paymentMethod === 'COD' && (
+                      <div className={styles.paymentCollapse}>
+                        <p style={{ margin: 0 }}>{storeSettings.codNote}</p>
+                      </div>
+                    )}
                   </div>
+                )}
 
-                  {paymentMethod === 'COD' && (
-                    <div className={styles.paymentCollapse}>
-                      <p style={{ margin: 0 }}>
-                        Cash on Delivery is available in Lahore &amp; Islamabad. Customers from other cities,
-                        please avail the bank transfer facility. Pay in cash when your order arrives at your
-                        doorstep.
-                      </p>
+                {/* 3. JazzCash (Dynamic Admin Credentials + Receipt Form) */}
+                {storeSettings.jazzcashEnabled && (
+                  <div className={styles.paymentItem}>
+                    <div
+                      className={`${styles.paymentHeader} ${paymentMethod === 'JAZZCASH' ? styles.paymentHeaderSelected : ''}`}
+                      onClick={() => setPaymentMethod('JAZZCASH')}
+                    >
+                      <div className={styles.paymentLabelWrap}>
+                        <input
+                          type="radio"
+                          id="pay-jazzcash"
+                          name="paymentMethod"
+                          value="JAZZCASH"
+                          checked={paymentMethod === 'JAZZCASH'}
+                          onChange={() => setPaymentMethod('JAZZCASH')}
+                          className={styles.paymentRadio}
+                        />
+                        <label htmlFor="pay-jazzcash" className={styles.paymentLabelText}>
+                          JazzCash
+                        </label>
+                      </div>
+                      <div className={styles.paymentIcons}>
+                        <i className="fa fa-mobile" style={{ fontSize: 18 }} aria-hidden="true" />
+                      </div>
                     </div>
-                  )}
-                </div>
 
-                {/* 3. Jazz Cash */}
-                <div className={styles.paymentItem}>
-                  <div
-                    className={`${styles.paymentHeader} ${paymentMethod === 'JAZZCASH' ? styles.paymentHeaderSelected : ''}`}
-                    onClick={() => setPaymentMethod('JAZZCASH')}
-                  >
-                    <div className={styles.paymentLabelWrap}>
-                      <input
-                        type="radio"
-                        id="pay-jazzcash"
-                        name="paymentMethod"
-                        value="JAZZCASH"
-                        checked={paymentMethod === 'JAZZCASH'}
-                        onChange={() => setPaymentMethod('JAZZCASH')}
-                        className={styles.paymentRadio}
-                      />
-                      <label htmlFor="pay-jazzcash" className={styles.paymentLabelText}>
-                        JazzCash (Wallet, Card &amp; Voucher)
-                      </label>
-                    </div>
-                    <div className={styles.paymentIcons}>
-                      <i className="fa fa-mobile" style={{ fontSize: 18 }} aria-hidden="true" />
-                    </div>
-                  </div>
+                    {paymentMethod === 'JAZZCASH' && (
+                      <div className={styles.paymentCollapse}>
+                        <div className={styles.bankNoticeCard}>
+                          <div style={{ fontWeight: 700, color: '#052263', marginBottom: 10 }}>
+                            JazzCash Account Information:
+                          </div>
+                          <div className={styles.bankRow}>
+                            <span className={styles.bankLabel}>Account Title:</span>
+                            <span className={styles.bankValue}>{storeSettings.jazzcashAccountTitle}</span>
+                          </div>
+                          <div className={styles.bankRow}>
+                            <span className={styles.bankLabel}>JazzCash Number / IBAN:</span>
+                            <span className={styles.bankValue}>{storeSettings.jazzcashAccountNumber}</span>
+                          </div>
 
-                  {paymentMethod === 'JAZZCASH' && (
-                    <div className={styles.paymentCollapse}>
-                      {jazzcashAvailability === null ? (
-                        <p style={{ margin: 0 }}>Checking JazzCash availability…</p>
-                      ) : jazzcashAvailability.configured && jazzcashAvailability.enabled ? (
-                        <>
-                          <p style={{ margin: '0 0 8px' }}>
-                            You will be redirected to the secure JazzCash checkout to pay by mobile
-                            wallet, card, or voucher. Your order is confirmed automatically once the
-                            payment succeeds.
+                          <p className={styles.bankNoticeText}>
+                            {storeSettings.jazzcashNote}
+                            <br />
+                            WhatsApp: <strong style={{ color: '#052263' }}>{storeSettings.whatsapp}</strong>
                           </p>
-                          <p style={{ margin: 0, fontSize: 12, color: '#6b7280' }}>
-                            Keep this window open until JazzCash sends you back to Medixa.
-                            {jazzcashAvailability.mode === 'sandbox' && (
-                              <strong style={{ display: 'block', marginTop: 6, color: '#b45309' }}>
-                                Sandbox test mode is active — no real money will be charged.
-                              </strong>
-                            )}
-                          </p>
-                        </>
-                      ) : (
-                        <div
-                          style={{
-                            background: '#fff7ed',
-                            border: '1px solid #fed7aa',
-                            borderRadius: 8,
-                            padding: '12px 14px',
-                            color: '#9a3412',
-                            fontSize: 13,
-                            lineHeight: 1.6,
-                          }}
-                        >
-                          <strong style={{ display: 'block', marginBottom: 4 }}>
-                            JazzCash is temporarily unavailable.
-                          </strong>
-                          Online card and wallet payments are not live yet. Please choose{' '}
-                          <strong>Bank Deposit</strong> or <strong>Cash on Delivery</strong> to
-                          complete your order.
+
+                          <div className={styles.bankActionButtons}>
+                            <button
+                              type="button"
+                              onClick={handleCopyJazzCash}
+                              className={styles.btnSecondarySmall}
+                            >
+                              <i className="fa fa-clone" aria-hidden="true" />
+                              {copiedJazzCash ? 'Details Copied!' : 'Copy JazzCash Details'}
+                            </button>
+                          </div>
                         </div>
-                      )}
-                    </div>
-                  )}
-                </div>
+
+                        {renderReceiptForm('JazzCash')}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </section>
 
@@ -1160,7 +1582,7 @@ export default function CheckoutPage() {
             <div className={styles.completeOrderSection}>
               <button
                 type="submit"
-                disabled={submitting || redirectingToGateway || jazzCashUnavailable}
+                disabled={submitting || redirectingToGateway || receiptUploading || missingReceipt}
                 className={styles.completeOrderBtn}
               >
                 {submitting || redirectingToGateway ? (
@@ -1170,19 +1592,27 @@ export default function CheckoutPage() {
                       {redirectingToGateway ? 'Redirecting to JazzCash…' : 'Processing order…'}
                     </span>
                   </>
+                ) : missingReceipt ? (
+                  <>
+                    <i className="fa fa-upload" aria-hidden="true" />
+                    <span>Upload Payment Receipt Above to Complete Order</span>
+                  </>
                 ) : (
                   <>
                     <i className="fa fa-lock" aria-hidden="true" />
-                    <span>
-                      {paymentMethod === 'JAZZCASH'
-                        ? jazzCashUnavailable
-                          ? 'JazzCash is unavailable — choose another method'
-                          : `Pay securely with JazzCash · Rs ${total.toLocaleString('en-PK')}`
-                        : `Complete order · Rs ${total.toLocaleString('en-PK')}`}
-                    </span>
+                    <span>{`Complete order · Rs ${total.toLocaleString('en-PK')}`}</span>
                   </>
                 )}
               </button>
+
+              {missingReceipt && (
+                <div className={styles.errorMessage} role="alert">
+                  <i className="fa fa-exclamation-circle" aria-hidden="true" />
+                  <span>
+                    Please upload your {paymentMethod === 'JAZZCASH' ? 'JazzCash' : 'Bank Deposit'} payment receipt screenshot above before submitting your order.
+                  </span>
+                </div>
+              )}
 
               {error && (
                 <div className={styles.errorMessage} role="alert">

@@ -5,6 +5,7 @@ import { PaymentMethod } from '@/generated/prisma/client';
 import { getJazzCashStatus } from '@/lib/payments/jazzcash';
 import { isJazzCashEnabled } from '@/lib/payments/jazzcash-settings';
 import { createOrderPaymentToken, canIssuePaymentTokens } from '@/lib/payments/payment-token';
+import { sendAdminOrderNotificationEmail } from '@/lib/email';
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -22,11 +23,17 @@ export async function POST(request: NextRequest) {
     items = [],
     paymentMethod = 'COD',
     notes = '',
+    receiptUrl = '',
+    receiptWhatsapp = '',
+    receiptName = '',
+    receiptEmail = '',
   } = body;
 
   const trimmedName = String(customerName || '').trim();
   const trimmedEmail = String(customerEmail || '').trim().toLowerCase();
   const trimmedPhone = String(customerPhone || '').trim();
+  const trimmedReceiptUrl = String(receiptUrl || '').trim();
+  const trimmedReceiptWhatsapp = String(receiptWhatsapp || trimmedPhone).trim();
 
   if (!trimmedName || !trimmedEmail || !trimmedPhone || items.length === 0) {
     return NextResponse.json(
@@ -37,23 +44,31 @@ export async function POST(request: NextRequest) {
 
   const normalizedMethod = String(paymentMethod || 'COD').toUpperCase();
 
-  // Do not create an orphan JazzCash order before the merchant credentials
-  // have been configured. Checkout also hides/disables the option, but this
-  // guard protects direct API callers.
   if (
-    normalizedMethod === 'JAZZCASH' &&
-    (!getJazzCashStatus(request.nextUrl.origin).configured ||
-      !(await isJazzCashEnabled()) ||
-      !canIssuePaymentTokens())
+    (normalizedMethod === 'BANK_DEPOSIT' || normalizedMethod === 'JAZZCASH') &&
+    !trimmedReceiptUrl
   ) {
     return NextResponse.json(
+      { error: 'Please upload your payment receipt screenshot before placing your order.' },
+      { status: 400 },
+    );
+  }
+
+  // Check if JazzCash is enabled in store settings when selected
+  if (normalizedMethod === 'JAZZCASH' && !(await isJazzCashEnabled())) {
+    return NextResponse.json(
       {
-        error:
-          'JazzCash online payments are not available yet. Please choose Bank Deposit or Cash on Delivery.',
+        error: 'JazzCash is currently disabled. Please choose Bank Deposit or Cash on Delivery.',
       },
       { status: 503 },
     );
   }
+
+  const useGatewayRedirect =
+    normalizedMethod === 'JAZZCASH' &&
+    !trimmedReceiptUrl &&
+    getJazzCashStatus(request.nextUrl.origin).configured &&
+    canIssuePaymentTokens();
 
   // 1. Resolve user ID safely and ensure it genuinely exists in Prisma User table
   let validUserId: string | null = null;
@@ -146,15 +161,20 @@ export async function POST(request: NextRequest) {
     let dbPaymentMethod: PaymentMethod = PaymentMethod.COD;
     if (normalizedMethod === 'JAZZCASH') {
       dbPaymentMethod = PaymentMethod.JAZZCASH;
-    } else if (normalizedMethod === 'EASYPAISA') {
-      dbPaymentMethod = PaymentMethod.EASYPAISA;
     } else {
       dbPaymentMethod = PaymentMethod.COD;
     }
 
-    const combinedNotes = normalizedMethod === 'BANK_DEPOSIT'
-      ? `[Payment: Bank Deposit (Meezan Bank - PK14MEZN0003200115070230)] ${notes}`.trim()
-      : notes;
+    const methodTag =
+      normalizedMethod === 'BANK_DEPOSIT'
+        ? '[Payment: Bank Deposit]'
+        : normalizedMethod === 'JAZZCASH'
+          ? '[Payment: JazzCash]'
+          : '';
+    const receiptTag = trimmedReceiptUrl
+      ? `[Receipt: ${trimmedReceiptUrl}${trimmedReceiptWhatsapp ? ` | WhatsApp: ${trimmedReceiptWhatsapp}` : ''}]`
+      : '';
+    const combinedNotes = [methodTag, receiptTag, notes].filter(Boolean).join(' ').trim();
 
     const order = await db.order.create({
       data: {
@@ -180,9 +200,29 @@ export async function POST(request: NextRequest) {
         items: {
           create: orderItemsData,
         },
+        ...(trimmedReceiptUrl || normalizedMethod === 'BANK_DEPOSIT' || normalizedMethod === 'JAZZCASH'
+          ? {
+              transactions: {
+                create: {
+                  method: dbPaymentMethod,
+                  gatewayRef: trimmedReceiptUrl || null,
+                  status: 'UNPAID',
+                  amount: total,
+                  rawResponse: {
+                    paymentOption: normalizedMethod,
+                    receiptUrl: trimmedReceiptUrl || null,
+                    senderName: String(receiptName || trimmedName).trim(),
+                    senderEmail: String(receiptEmail || trimmedEmail).trim(),
+                    senderWhatsapp: trimmedReceiptWhatsapp,
+                  },
+                },
+              },
+            }
+          : {}),
       },
       include: {
         items: true,
+        transactions: true,
       },
     });
 
@@ -233,8 +273,35 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // 5. Send order notification email to medixascrubs@gmail.com via Resend (non-blocking)
+    await sendAdminOrderNotificationEmail({
+      orderNumber: order.orderNumber,
+      customerName: trimmedName,
+      customerEmail: trimmedEmail,
+      customerPhone: trimmedPhone,
+      shippingAddress: {
+        street: shipAddr.street || 'Pakistan Address',
+        city: shipAddr.city || 'Karachi',
+        state: shipAddr.state || 'Sindh',
+      },
+      paymentMethod: normalizedMethod,
+      subtotal,
+      shippingFee,
+      total,
+      notes: combinedNotes,
+      receiptUrl: trimmedReceiptUrl || null,
+      receiptWhatsapp: trimmedReceiptWhatsapp || null,
+      items: orderItemsData.map((it: { title: string; size: string; color: string; quantity: number; subtotal: number }) => ({
+        title: it.title,
+        size: it.size,
+        color: it.color,
+        quantity: it.quantity,
+        subtotal: it.subtotal,
+      })),
+    });
+
     const paymentToken =
-      order.paymentMethod === PaymentMethod.JAZZCASH
+      useGatewayRedirect && order.paymentMethod === PaymentMethod.JAZZCASH
         ? createOrderPaymentToken({
             orderId: order.id,
             orderNumber: order.orderNumber,
