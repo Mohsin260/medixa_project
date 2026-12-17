@@ -13,13 +13,14 @@
   border: 1px solid #e7ecf0;
   background: #eef1f4;
   cursor: zoom-in;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .viewportZoomed {
   cursor: grab;
+  touch-action: none;
 }
 
 .viewportDragging {
