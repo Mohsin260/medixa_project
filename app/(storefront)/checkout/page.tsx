@@ -141,6 +141,9 @@ export default function CheckoutPage() {
 
   // UI state
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
+  const [mobileDeliveryOpen, setMobileDeliveryOpen] = useState(true);
+  const [mobilePaymentOpen, setMobilePaymentOpen] = useState(true);
+  const [mobileBillingOpen, setMobileBillingOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [copiedBank, setCopiedBank] = useState(false);
@@ -452,11 +455,13 @@ export default function CheckoutPage() {
       const msg = 'Please upload your payment receipt screenshot before completing your order.';
       setReceiptError(msg);
       setError(msg);
+      setMobilePaymentOpen(true);
       return;
     }
 
     if (!email || !firstName || !address1 || !city || !phone) {
       setError('Please fill out all required contact and delivery fields.');
+      setMobileDeliveryOpen(true);
       return;
     }
 
@@ -1044,10 +1049,40 @@ export default function CheckoutPage() {
 
             {/* Section 2: Delivery */}
             <section className={styles.section} aria-label="Delivery">
-              <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Delivery</h2>
+              <button
+                type="button"
+                className={`${styles.mobileAccordionBar} ${mobileDeliveryOpen ? styles.mobileAccordionBarOpen : ''}`}
+                onClick={() => setMobileDeliveryOpen((v) => !v)}
+                aria-expanded={mobileDeliveryOpen}
+              >
+                <div className={styles.mobileAccordionLeft}>
+                  <span className={styles.mobileAccordionBadge}>1</span>
+                  <div style={{ minWidth: 0 }}>
+                    <div className={styles.mobileAccordionTitle}>Delivery</div>
+                    <p className={styles.mobileAccordionMeta}>
+                      {firstName
+                        ? `${firstName}${city ? ` · ${city}, ${province}` : ''}`
+                        : 'Enter shipping address & phone'}
+                    </p>
+                  </div>
+                </div>
+                <i
+                  className={`fa fa-chevron-${mobileDeliveryOpen ? 'up' : 'down'} ${styles.mobileAccordionChevron}`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <div className={styles.desktopSectionHead}>
+                <div className={styles.sectionHeader}>
+                  <h2 className={styles.sectionTitle}>Delivery</h2>
+                </div>
               </div>
 
+              <div
+                className={`${styles.mobileAccordionBody} ${
+                  !mobileDeliveryOpen ? styles.mobileAccordionBodyCollapsed : ''
+                }`}
+              >
               <div className={styles.fieldGrid}>
                 {/* Country/Region */}
                 <div className={`${styles.field} ${styles.fieldFull}`}>
@@ -1216,36 +1251,69 @@ export default function CheckoutPage() {
                 />
                 <span className={styles.checkboxLabel}>Message me on WhatsApp with news and offers</span>
               </label>
-            </section>
 
-            {/* Section 3: Shipping Method */}
-            <section className={styles.section} aria-label="Shipping method">
-              <h2 className={styles.sectionTitle} style={{ marginBottom: 14 }}>
-                Shipping method
-              </h2>
-              <div className={styles.shippingBox}>
-                <div className={styles.shippingOption}>
-                  <div className={styles.shippingRadioGroup}>
-                    <input type="radio" checked readOnly className={styles.paymentRadio} />
-                    <div>
-                      <div className={styles.shippingTitle}>
-                        {deliveryFee === 0 ? 'Free Shipping' : 'Standard Nationwide Delivery'}
+              {/* Shipping Method (inside Delivery) */}
+              <div style={{ marginTop: 20 }}>
+                <h3 className={styles.sectionTitle} style={{ fontSize: 15, marginBottom: 10 }}>
+                  Shipping method
+                </h3>
+                <div className={styles.shippingBox}>
+                  <div className={styles.shippingOption}>
+                    <div className={styles.shippingRadioGroup}>
+                      <input type="radio" checked readOnly className={styles.paymentRadio} />
+                      <div>
+                        <div className={styles.shippingTitle}>
+                          {deliveryFee === 0 ? 'Free Shipping' : 'Standard Nationwide Delivery'}
+                        </div>
+                        <div className={styles.shippingSub}>Dispatched via TCS / PostEx (3-5 business days)</div>
                       </div>
-                      <div className={styles.shippingSub}>Dispatched via TCS / PostEx (3-5 business days)</div>
                     </div>
+                    <span className={styles.shippingPrice}>
+                      {deliveryFee === 0 ? 'Free' : `Rs ${deliveryFee.toLocaleString('en-PK')}`}
+                    </span>
                   </div>
-                  <span className={styles.shippingPrice}>
-                    {deliveryFee === 0 ? 'Free' : `Rs ${deliveryFee.toLocaleString('en-PK')}`}
-                  </span>
                 </div>
+              </div>
               </div>
             </section>
 
             {/* Section 4: Payment */}
             <section className={styles.section} aria-label="Payment">
-              <h2 className={styles.sectionTitle}>Payment</h2>
-              <p className={styles.sectionSubtitle}>All transactions are secure and encrypted.</p>
+              <button
+                type="button"
+                className={`${styles.mobileAccordionBar} ${mobilePaymentOpen ? styles.mobileAccordionBarOpen : ''}`}
+                onClick={() => setMobilePaymentOpen((v) => !v)}
+                aria-expanded={mobilePaymentOpen}
+              >
+                <div className={styles.mobileAccordionLeft}>
+                  <span className={styles.mobileAccordionBadge}>2</span>
+                  <div style={{ minWidth: 0 }}>
+                    <div className={styles.mobileAccordionTitle}>Payment</div>
+                    <p className={styles.mobileAccordionMeta}>
+                      {paymentMethod === 'BANK_DEPOSIT'
+                        ? `Bank Account${receiptUrl ? ' · Receipt uploaded' : ' · Receipt required'}`
+                        : paymentMethod === 'JAZZCASH'
+                          ? `JazzCash${receiptUrl ? ' · Receipt uploaded' : ' · Receipt required'}`
+                          : 'Cash on Delivery (COD)'}
+                    </p>
+                  </div>
+                </div>
+                <i
+                  className={`fa fa-chevron-${mobilePaymentOpen ? 'up' : 'down'} ${styles.mobileAccordionChevron}`}
+                  aria-hidden="true"
+                />
+              </button>
 
+              <div className={styles.desktopSectionHead}>
+                <h2 className={styles.sectionTitle}>Payment</h2>
+                <p className={styles.sectionSubtitle}>All transactions are secure and encrypted.</p>
+              </div>
+
+              <div
+                className={`${styles.mobileAccordionBody} ${
+                  !mobilePaymentOpen ? styles.mobileAccordionBodyCollapsed : ''
+                }`}
+              >
               <div className={styles.paymentContainer}>
                 {/* 1. Bank Deposit (Dynamic Admin Credentials + Receipt Form) */}
                 {storeSettings.bankEnabled && (
@@ -1415,14 +1483,43 @@ export default function CheckoutPage() {
                   </div>
                 )}
               </div>
+              </div>
             </section>
 
             {/* Section 5: Billing Address */}
             <section className={styles.section} aria-label="Billing address">
-              <h2 className={styles.sectionTitle} style={{ marginBottom: 14 }}>
-                Billing address
-              </h2>
+              <button
+                type="button"
+                className={`${styles.mobileAccordionBar} ${mobileBillingOpen ? styles.mobileAccordionBarOpen : ''}`}
+                onClick={() => setMobileBillingOpen((v) => !v)}
+                aria-expanded={mobileBillingOpen}
+              >
+                <div className={styles.mobileAccordionLeft}>
+                  <span className={styles.mobileAccordionBadge}>3</span>
+                  <div style={{ minWidth: 0 }}>
+                    <div className={styles.mobileAccordionTitle}>Billing address</div>
+                    <p className={styles.mobileAccordionMeta}>
+                      {billingSame ? 'Same as shipping address' : billCity || 'Custom billing address'}
+                    </p>
+                  </div>
+                </div>
+                <i
+                  className={`fa fa-chevron-${mobileBillingOpen ? 'up' : 'down'} ${styles.mobileAccordionChevron}`}
+                  aria-hidden="true"
+                />
+              </button>
 
+              <div className={styles.desktopSectionHead}>
+                <h2 className={styles.sectionTitle} style={{ marginBottom: 14 }}>
+                  Billing address
+                </h2>
+              </div>
+
+              <div
+                className={`${styles.mobileAccordionBody} ${
+                  !mobileBillingOpen ? styles.mobileAccordionBodyCollapsed : ''
+                }`}
+              >
               <div className={styles.billingGroup}>
                 <label
                   className={`${styles.billingOption} ${billingSame ? styles.billingOptionActive : ''}`}
@@ -1561,6 +1658,7 @@ export default function CheckoutPage() {
                     </div>
                   </div>
                 )}
+              </div>
               </div>
             </section>
 
