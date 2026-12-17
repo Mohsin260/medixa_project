@@ -984,7 +984,7 @@
   flex-wrap: wrap;
 }
 
-/* Mobile Section Accordions (hidden on desktop, active <= 900px) */
+/* Mobile Bottom Drawers (hidden on desktop, active <= 900px) */
 .mobileAccordionBar {
   display: none;
 }
@@ -995,6 +995,15 @@
 
 .mobileAccordionBody {
   display: block;
+}
+
+.mobileDrawerBackdrop {
+  display: none;
+}
+
+.mobileDrawerHeader,
+.mobileDrawerFooter {
+  display: none;
 }
 
 /* Responsive Media Queries */
@@ -1047,9 +1056,8 @@
     transition: background-color 0.15s ease;
   }
 
-  .mobileAccordionBarOpen {
+  .mobileAccordionBar:active {
     background: #f8fafc;
-    border-bottom: 1px solid #e5e7eb;
   }
 
   .mobileAccordionLeft {
@@ -1089,18 +1097,129 @@
     white-space: nowrap;
   }
 
-  .mobileAccordionChevron {
+  .mobilePencilBtn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #eef1f8;
     color: #052263;
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
   }
 
-  .mobileAccordionBody {
-    padding: 16px;
+  .mobileDrawerBackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1190;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
   }
 
-  .mobileAccordionBodyCollapsed {
-    display: none;
+  .mobileDrawerBackdropOpen {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mobileAccordionBody {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1200;
+    background: #ffffff;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.18);
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s ease;
+    padding: 0;
+  }
+
+  .mobileDrawerBodyOpen {
+    transform: translateY(0);
+    visibility: visible;
+  }
+
+  .mobileDrawerHeader {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 16px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #ffffff;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  .mobileDrawerHandle {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    margin: 0 auto 10px;
+  }
+
+  .mobileDrawerHeaderRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mobileDrawerHeading {
+    font-size: 16px;
+    font-weight: 700;
+    color: #052263;
+    margin: 0;
+  }
+
+  .mobileDrawerCloseBtn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #e5e7eb;
+    background: #f8fafc;
+    color: #374151;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .mobileDrawerScrollContent {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+    flex: 1;
+  }
+
+  .mobileDrawerFooter {
+    display: block;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid #e5e7eb;
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .mobileDrawerDoneBtn {
+    width: 100%;
+    background: #052263;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
   }
 }
 

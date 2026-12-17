@@ -30,6 +30,7 @@ export function SettingsManager({ onNotify }: { onNotify?: (msg: string) => void
   const [deliveryDays, setDeliveryDays] = useState('3-5 Working Days');
 
   const [codEnabled, setCodEnabled] = useState(true);
+  const [requireLoginForCheckout, setRequireLoginForCheckout] = useState(false);
   const [codNote, setCodNote] = useState(
     'Cash on Delivery is available in Lahore & Islamabad. Customers from other cities, please avail the bank transfer facility. Pay in cash when your order arrives at your doorstep.',
   );
@@ -74,6 +75,7 @@ export function SettingsManager({ onNotify }: { onNotify?: (msg: string) => void
           if (s.freeShippingThreshold !== undefined) setFreeShippingThreshold(String(s.freeShippingThreshold));
           if (s.estimatedDeliveryDays) setDeliveryDays(String(s.estimatedDeliveryDays));
           if (s.codEnabled !== undefined) setCodEnabled(Boolean(s.codEnabled));
+          if (s.requireLoginForCheckout !== undefined) setRequireLoginForCheckout(Boolean(s.requireLoginForCheckout));
           if (s.codNote) setCodNote(String(s.codNote));
           if (s.jazzcashEnabled !== undefined) setJazzcashEnabled(Boolean(s.jazzcashEnabled));
           if (s.jazzcashAccountTitle) setJazzcashAccountTitle(String(s.jazzcashAccountTitle));
@@ -118,6 +120,7 @@ export function SettingsManager({ onNotify }: { onNotify?: (msg: string) => void
         freeShippingThreshold: Number(freeShippingThreshold),
         estimatedDeliveryDays: deliveryDays,
         codEnabled,
+        requireLoginForCheckout,
         codNote,
         jazzcashEnabled,
         jazzcashAccountTitle,
@@ -314,6 +317,35 @@ export function SettingsManager({ onNotify }: { onNotify?: (msg: string) => void
         </div>
 
         <div className="mt-5 space-y-3 text-xs">
+          {/* Customer Login Gate for Checkout */}
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-[#e5ebf1] bg-[#f8fafc] p-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <p className="font-semibold text-[#202a3c]">Require Customer Login Before Checkout</p>
+                <span
+                  className={cn(
+                    'rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                    requireLoginForCheckout ? 'bg-[#eaf7f0] text-[#1b7a54]' : 'bg-[#f1f4f7] text-[#6d7a88]',
+                  )}
+                >
+                  {requireLoginForCheckout ? 'Login Required' : 'Guest Checkout ON'}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] text-[#788694]">
+                When ON, visitors must sign in before visiting checkout or placing an order. When OFF, guest checkout is allowed.
+              </p>
+            </div>
+            <label className="relative inline-flex shrink-0 cursor-pointer items-center">
+              <input
+                type="checkbox"
+                checked={requireLoginForCheckout}
+                onChange={(e) => setRequireLoginForCheckout(e.target.checked)}
+                className="peer sr-only"
+              />
+              <div className="h-5 w-9 rounded-full bg-[#d3dce6] transition peer-checked:bg-[#052263] after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-all peer-checked:after:translate-x-4" />
+            </label>
+          </div>
+
           {/* 1. Cash on Delivery (COD) Accordion */}
           <div className="overflow-hidden rounded-xl border border-[#e5ebf1] bg-white transition">
             <div

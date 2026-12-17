@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { formatPrice } from '@/lib/products';
+import { formatPaymentMethodLabel } from '@/lib/payments/format-payment-method';
 import styles from './track-order.module.css';
 
 interface TrackedOrder {
@@ -28,25 +30,33 @@ interface TrackedOrder {
 }
 
 export default function TrackOrderPage() {
+  const [authLoading, setAuthLoading] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [orderQuery, setOrderQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleTrack(e: FormEvent) {
-    e.preventDefault();
-    if (!orderQuery.trim()) return;
+  const lookupOrder = async (ref: string) => {
+    const trimmed = ref.trim();
+    if (!trimmed) return;
 
     setLoading(true);
     setError(null);
     setOrder(null);
 
     try {
-      const res = await fetch(`/api/orders/track?orderNumber=${encodeURIComponent(orderQuery.trim())}`);
+      const res = await fetch(`/api/orders/track?orderNumber=${encodeURIComponent(trimmed)}`);
       const data = await res.json();
 
+      if (res.status === 401) {
+        setIsLoggedIn(false);
+        setError('Please sign in to track your order.');
+        return;
+      }
+
       if (!res.ok) {
-        setError(data.error || 'No order found with this tracking ID. Please verify your reference number.');
+        setError(data.error || 'No order found under your account with this tracking ID.');
         return;
       }
 
@@ -56,6 +66,36 @@ export default function TrackOrderPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    let ignore = false;
+    fetch('/api/user/me', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (ignore) return;
+        const authed = Boolean(data?.authenticated);
+        setIsLoggedIn(authed);
+        if (authed && typeof window !== 'undefined') {
+          const q = new URLSearchParams(window.location.search).get('q');
+          if (q && q.trim()) {
+            setOrderQuery(q.trim());
+            lookupOrder(q.trim());
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!ignore) setAuthLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  async function handleTrack(e: FormEvent) {
+    e.preventDefault();
+    await lookupOrder(orderQuery);
   }
 
   const getStepActive = (status: string, stepIndex: number) => {
@@ -92,7 +132,92 @@ export default function TrackOrderPage() {
         <div className="container">
           <div className="row">
             <div className="col-md-8 col-md-offset-2 col-sm-11 col-sm-offset-1 col-xs-12">
-              {/* Lookup Card */}
+              {/* Auth Gate / Lookup Card */}
+              {authLoading ? (
+                <div
+                  className={styles.lookupCard}
+                  style={{
+                    background: '#ffffff',
+                    borderRadius: 20,
+                    border: '1px solid #e7ecf0',
+                    boxShadow: '0 8px 30px rgba(19,27,46, 0.05)',
+                    marginBottom: 36,
+                    textAlign: 'center',
+                    padding: '40px 24px',
+                    color: '#637282',
+                    fontSize: 13,
+                  }}
+                >
+                  Checking your account session…
+                </div>
+              ) : !isLoggedIn ? (
+                <div
+                  className={styles.lookupCard}
+                  style={{
+                    background: '#ffffff',
+                    borderRadius: 20,
+                    border: '1px solid #e7ecf0',
+                    boxShadow: '0 8px 30px rgba(19,27,46, 0.05)',
+                    marginBottom: 36,
+                    textAlign: 'center',
+                    padding: '40px 28px',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 52,
+                      height: 52,
+                      borderRadius: '50%',
+                      background: '#eef1f8',
+                      color: '#052263',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 20,
+                      marginBottom: 14,
+                    }}
+                  >
+                    <i className="fa fa-lock" aria-hidden="true" />
+                  </div>
+                  <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 800, color: '#131b2e' }}>
+                    Sign In to Track Your Order
+                  </h2>
+                  <p style={{ margin: '0 auto 22px', maxWidth: 420, fontSize: 13, color: '#5f6f7f', lineHeight: 1.6 }}>
+                    For your security, only signed-in customers can look up order status and delivery details.
+                  </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+                    <Link
+                      href="/auth/sign-in?redirectTo=%2Ftrack-order"
+                      style={{
+                        background: '#052263',
+                        color: '#ffffff',
+                        padding: '12px 24px',
+                        borderRadius: 10,
+                        fontSize: 13,
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                      }}
+                    >
+                      Sign In to Track Order
+                    </Link>
+                    <Link
+                      href="/auth/sign-up?redirectTo=%2Ftrack-order"
+                      style={{
+                        background: '#f3f4f6',
+                        color: '#374151',
+                        border: '1px solid #d1d5db',
+                        padding: '12px 22px',
+                        borderRadius: 10,
+                        fontSize: 13,
+                        fontWeight: 600,
+                        textDecoration: 'none',
+                      }}
+                    >
+                      Create Account
+                    </Link>
+                  </div>
+                </div>
+              ) : (
               <div
                 className={styles.lookupCard}
                 style={{
@@ -103,6 +228,14 @@ export default function TrackOrderPage() {
                   marginBottom: 36,
                 }}
               >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+                  <span style={{ fontSize: 12, color: '#5f6f7f' }}>
+                    Signed in · Track any order placed with your account
+                  </span>
+                  <Link href="/orders" style={{ fontSize: 12, fontWeight: 700, color: '#052263', textDecoration: 'none' }}>
+                    View Order History →
+                  </Link>
+                </div>
                 <form onSubmit={handleTrack}>
                   <label htmlFor="order-id" style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#131b2e', marginBottom: 8 }}>
                     Order Number / Reference ID
@@ -166,6 +299,7 @@ export default function TrackOrderPage() {
                   </div>
                 )}
               </div>
+              )}
 
               {/* Order Results Card */}
               {order && (
@@ -305,7 +439,7 @@ export default function TrackOrderPage() {
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: 12, color: '#687887' }}>Payment Method: <strong>{order.paymentMethod}</strong></div>
+                      <div style={{ fontSize: 12, color: '#687887' }}>Payment Method: <strong>{formatPaymentMethodLabel(order.paymentMethod)}</strong></div>
                       <div style={{ fontSize: 12, color: '#687887' }}>Delivery Service: <strong>Nationwide Courier (TCS / PostEx)</strong></div>
                     </div>
                     <div style={{ textAlign: 'right' }}>

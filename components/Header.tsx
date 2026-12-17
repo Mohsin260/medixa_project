@@ -236,7 +236,7 @@ export default function Header() {
 
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                             <a
-                              href="/account"
+                              href="/orders"
                               style={{
                                 display: 'flex',
                                 alignItems: 'center',
@@ -251,7 +251,7 @@ export default function Header() {
                               }}
                             >
                               <i className="fa fa-shopping-bag" />
-                              <span>My Orders &amp; Tracking</span>
+                              <span>Order History</span>
                             </a>
 
                             <a
@@ -271,7 +271,7 @@ export default function Header() {
                               }}
                             >
                               <i className="fa fa-search" />
-                              <span>Track Guest Order</span>
+                              <span>Track Your Order</span>
                             </a>
 
                             {isStaff && (
@@ -895,6 +895,15 @@ export default function Header() {
                   </a>
                 </li>
                 <li style={{ borderTop: '1px solid #f0f4f2', margin: '6px 0' }} />
+                <li>
+                  <a
+                    href="/orders"
+                    onClick={() => setMobileNavOpen(false)}
+                    style={{ display: 'block', padding: '8px 0', fontSize: 13, fontWeight: 600, color: '#43515f', textDecoration: 'none' }}
+                  >
+                    🛍️ Order History
+                  </a>
+                </li>
                 <li>
                   <a
                     href="/track-order"

@@ -3,6 +3,7 @@ import { getAuthSession } from '@/lib/auth/server';
 import { db } from '@/lib/db';
 import { connection } from 'next/server';
 import { getStorageImageUrl } from '@/lib/server/storage-images';
+import { resolveOrderPaymentMethod } from '@/lib/payments/format-payment-method';
 
 export async function GET() {
   await connection();
@@ -51,6 +52,10 @@ export async function GET() {
       },
       include: {
         items: true,
+        transactions: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
       },
       orderBy: {
         createdAt: 'desc',
@@ -63,7 +68,7 @@ export async function GET() {
       orderNumber: o.orderNumber,
       createdAt: o.createdAt,
       status: o.status,
-      paymentMethod: o.paymentMethod,
+      paymentMethod: resolveOrderPaymentMethod(o),
       paymentStatus: o.paymentStatus,
       total: Number(o.total),
       subtotal: Number(o.subtotal),

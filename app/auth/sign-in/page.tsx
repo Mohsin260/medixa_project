@@ -113,7 +113,18 @@ export default function SignInPage() {
       </form>
 
       <p className="mx-switch">
-        New to Medixa? <Link href="/auth/sign-up">Create an account</Link>
+        New to Medixa?{' '}
+        <Link
+          href={
+            typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('redirectTo')
+              ? `/auth/sign-up?redirectTo=${encodeURIComponent(
+                  new URLSearchParams(window.location.search).get('redirectTo')!,
+                )}`
+              : '/auth/sign-up'
+          }
+        >
+          Create an account
+        </Link>
       </p>
     </>
   );

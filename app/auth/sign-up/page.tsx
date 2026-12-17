@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Lock, Mail, MailCheck, User } from 'lucide-react';
 import { authClient } from '@/lib/auth/client';
-import { AuthAlert, AuthField, StrengthMeter, SubmitButton } from '@/components/auth/auth-ui';
+import { AuthAlert, AuthField, StrengthMeter, SubmitButton, safeRedirect } from '@/components/auth/auth-ui';
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -57,7 +57,10 @@ export default function SignUpPage() {
         setVerifyEmail(email);
         return;
       }
-      router.push('/');
+      const redirectTo =
+        typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('redirectTo') : null;
+      const destination = safeRedirect(redirectTo, '/');
+      router.push(destination);
       router.refresh();
     } catch {
       setError('Something went wrong. Check your connection and try again.');
@@ -153,7 +156,18 @@ export default function SignUpPage() {
       </form>
 
       <p className="mx-switch">
-        Already have an account? <Link href="/auth/sign-in">Sign in</Link>
+        Already have an account?{' '}
+        <Link
+          href={
+            typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('redirectTo')
+              ? `/auth/sign-in?redirectTo=${encodeURIComponent(
+                  new URLSearchParams(window.location.search).get('redirectTo')!,
+                )}`
+              : '/auth/sign-in'
+          }
+        >
+          Sign in
+        </Link>
       </p>
     </>
   );

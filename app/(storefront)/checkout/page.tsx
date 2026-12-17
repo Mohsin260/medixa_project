@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, type FormEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Upload, CheckCircle2, FileText, Trash2 } from 'lucide-react';
+import { Upload, CheckCircle2, FileText, Trash2, Pencil, X } from 'lucide-react';
 import { useCart } from '@/lib/cart';
 import styles from './checkout.module.css';
 
@@ -20,6 +20,7 @@ interface StorePaymentSettings {
   bankName: string;
   bankIban: string;
   bankNote: string;
+  requireLoginForCheckout: boolean;
 }
 
 const DEFAULT_STORE_SETTINGS: StorePaymentSettings = {
@@ -37,6 +38,7 @@ const DEFAULT_STORE_SETTINGS: StorePaymentSettings = {
   bankIban: 'PK14MEZN0003200115070230',
   bankNote:
     'After making the payment, kindly upload your receipt screenshot below and send the payment slip on WhatsApp.',
+  requireLoginForCheckout: false,
 };
 
 const PAKISTAN_PROVINCES = [
@@ -141,9 +143,7 @@ export default function CheckoutPage() {
 
   // UI state
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
-  const [mobileDeliveryOpen, setMobileDeliveryOpen] = useState(true);
-  const [mobilePaymentOpen, setMobilePaymentOpen] = useState(true);
-  const [mobileBillingOpen, setMobileBillingOpen] = useState(false);
+  const [activeMobileDrawer, setActiveMobileDrawer] = useState<'delivery' | 'payment' | 'billing' | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [copiedBank, setCopiedBank] = useState(false);
@@ -155,6 +155,8 @@ export default function CheckoutPage() {
 
   // Post-purchase account creation state (Shopify hybrid pattern)
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [settingsChecked, setSettingsChecked] = useState(false);
   const [accountPassword, setAccountPassword] = useState('');
   const [creatingAccount, setCreatingAccount] = useState(false);
   const [accountCreated, setAccountCreated] = useState(false);
@@ -162,14 +164,25 @@ export default function CheckoutPage() {
 
   // Restore saved customer data
   useEffect(() => {
-    fetch('/api/user/me')
+    fetch('/api/user/me', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.authenticated) {
           setIsLoggedIn(true);
+          if (data.user?.email) {
+            setEmail((prev) => prev || String(data.user.email));
+          }
+          if (data.user?.name) {
+            const parts = String(data.user.name).trim().split(' ');
+            if (parts[0]) setFirstName((prev) => prev || parts[0]);
+            if (parts.slice(1).join(' ')) setLastName((prev) => prev || parts.slice(1).join(' '));
+          }
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        setAuthChecked(true);
+      });
 
     queueMicrotask(() => {
       try {
@@ -230,6 +243,7 @@ export default function CheckoutPage() {
           bankName: String(s.bankName || DEFAULT_STORE_SETTINGS.bankName),
           bankIban: String(s.bankIban || DEFAULT_STORE_SETTINGS.bankIban),
           bankNote: String(s.bankNote || DEFAULT_STORE_SETTINGS.bankNote),
+          requireLoginForCheckout: Boolean(s.requireLoginForCheckout),
         };
         setStoreSettings(next);
 
@@ -249,7 +263,10 @@ export default function CheckoutPage() {
           return prev;
         });
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        setSettingsChecked(true);
+      });
 
     fetch('/api/payments/jazzcash/status', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
@@ -261,7 +278,10 @@ export default function CheckoutPage() {
           mode: data.mode === 'live' ? 'live' : 'sandbox',
         });
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        setSettingsChecked(true);
+      });
   }, []);
 
   const handleCopyBank = () => {
@@ -440,6 +460,26 @@ export default function CheckoutPage() {
     }
   };
 
+  useEffect(() => {
+    if (authChecked && settingsChecked && storeSettings.requireLoginForCheckout && !isLoggedIn && !placed) {
+      window.location.replace('/auth/sign-in?redirectTo=%2Fcheckout');
+    }
+  }, [authChecked, settingsChecked, storeSettings.requireLoginForCheckout, isLoggedIn, placed]);
+
+  useEffect(() => {
+    if (!activeMobileDrawer) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveMobileDrawer(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [activeMobileDrawer]);
+
   const requiresReceipt = paymentMethod === 'BANK_DEPOSIT' || paymentMethod === 'JAZZCASH';
   const missingReceipt = requiresReceipt && !receiptUrl;
 
@@ -455,13 +495,18 @@ export default function CheckoutPage() {
       const msg = 'Please upload your payment receipt screenshot before completing your order.';
       setReceiptError(msg);
       setError(msg);
-      setMobilePaymentOpen(true);
+      setActiveMobileDrawer('payment');
       return;
     }
 
-    if (!email || !firstName || !address1 || !city || !phone) {
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please enter a valid email address (required for order tracking and history).');
+      return;
+    }
+
+    if (!firstName || !address1 || !city || !phone) {
       setError('Please fill out all required contact and delivery fields.');
-      setMobileDeliveryOpen(true);
+      setActiveMobileDrawer('delivery');
       return;
     }
 
@@ -768,6 +813,75 @@ export default function CheckoutPage() {
     </div>
   );
 
+  const checkoutBlocked =
+    !placed &&
+    (!settingsChecked || !authChecked || (storeSettings.requireLoginForCheckout && !isLoggedIn));
+
+  if (checkoutBlocked) {
+    return (
+      <div className={styles.checkoutWrapper}>
+        <header className={styles.checkoutHeader}>
+          <div className={styles.headerInner}>
+            <Link href="/" className={styles.logoLink} title="Navigate to Medixa Online Store">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://cdn.shopify.com/s/files/1/0632/1052/0675/files/Med-04_x320.png?v=1787402987"
+                alt="Medixa Pakistan"
+                className={styles.logoImg}
+              />
+            </Link>
+          </div>
+        </header>
+        <main
+          style={{
+            maxWidth: 460,
+            margin: '60px auto',
+            padding: '32px 24px',
+            background: '#ffffff',
+            border: '1px solid #e5e7eb',
+            borderRadius: 14,
+            textAlign: 'center',
+          }}
+        >
+          <div
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: '50%',
+              background: '#eef1f8',
+              color: '#052263',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: 14,
+            }}
+          >
+            <i className="fa fa-lock" aria-hidden="true" />
+          </div>
+          <h2 style={{ margin: '0 0 8px', fontSize: 18, fontWeight: 700, color: '#111827' }}>
+            {storeSettings.requireLoginForCheckout && authChecked && !isLoggedIn
+              ? 'Sign in required for checkout'
+              : 'Loading checkout…'}
+          </h2>
+          <p style={{ margin: '0 0 18px', fontSize: 13, color: '#4b5563', lineHeight: 1.5 }}>
+            {storeSettings.requireLoginForCheckout && authChecked && !isLoggedIn
+              ? 'Redirecting you to sign in to your Medixa account…'
+              : 'Checking checkout settings and session…'}
+          </p>
+          {storeSettings.requireLoginForCheckout && authChecked && !isLoggedIn && (
+            <Link
+              href="/auth/sign-in?redirectTo=%2Fcheckout"
+              className={styles.completeOrderBtn}
+              style={{ display: 'inline-flex', width: 'auto', padding: '11px 22px', textDecoration: 'none' }}
+            >
+              Sign In to Continue
+            </Link>
+          )}
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.checkoutWrapper}>
       {/* Top Header */}
@@ -1009,27 +1123,35 @@ export default function CheckoutPage() {
         </main>
       ) : (
         <form onSubmit={handleSubmitOrder} className={styles.layoutGrid} noValidate>
+          <div
+            className={`${styles.mobileDrawerBackdrop} ${
+              activeMobileDrawer ? styles.mobileDrawerBackdropOpen : ''
+            }`}
+            onClick={() => setActiveMobileDrawer(null)}
+            aria-hidden="true"
+          />
+
           {/* Left Form Column */}
           <div className={styles.formColumn}>
             {/* Section 1: Contact */}
             <section className={styles.section} aria-label="Contact">
               <div className={styles.sectionHeader}>
                 <h2 className={styles.sectionTitle}>Contact</h2>
-                <Link href="/login" className={styles.signinLink}>
+                {/* <Link href="/login" className={styles.signinLink}>
                   Sign in
-                </Link>
+                </Link> */}
               </div>
 
               <div className={styles.field}>
                 <label className={styles.inputLabel} htmlFor="contact-email">
-                  Email
+                  Email <span style={{ color: '#dc2626' }}>*</span>
                 </label>
                 <input
                   id="contact-email"
                   type="email"
                   className={styles.inputField}
                   required
-                  placeholder="Email"
+                  placeholder="Email address (required for order tracking)"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
@@ -1051,25 +1173,24 @@ export default function CheckoutPage() {
             <section className={styles.section} aria-label="Delivery">
               <button
                 type="button"
-                className={`${styles.mobileAccordionBar} ${mobileDeliveryOpen ? styles.mobileAccordionBarOpen : ''}`}
-                onClick={() => setMobileDeliveryOpen((v) => !v)}
-                aria-expanded={mobileDeliveryOpen}
+                className={styles.mobileAccordionBar}
+                onClick={() => setActiveMobileDrawer('delivery')}
+                aria-expanded={activeMobileDrawer === 'delivery'}
               >
                 <div className={styles.mobileAccordionLeft}>
                   <span className={styles.mobileAccordionBadge}>1</span>
                   <div style={{ minWidth: 0 }}>
-                    <div className={styles.mobileAccordionTitle}>Delivery</div>
+                    <div className={styles.mobileAccordionTitle}>Delivery &amp; Shipping</div>
                     <p className={styles.mobileAccordionMeta}>
                       {firstName
                         ? `${firstName}${city ? ` · ${city}, ${province}` : ''}`
-                        : 'Enter shipping address & phone'}
+                        : 'Tap pencil to enter shipping details'}
                     </p>
                   </div>
                 </div>
-                <i
-                  className={`fa fa-chevron-${mobileDeliveryOpen ? 'up' : 'down'} ${styles.mobileAccordionChevron}`}
-                  aria-hidden="true"
-                />
+                <span className={styles.mobilePencilBtn} aria-hidden="true">
+                  <Pencil size={15} />
+                </span>
               </button>
 
               <div className={styles.desktopSectionHead}>
@@ -1080,9 +1201,25 @@ export default function CheckoutPage() {
 
               <div
                 className={`${styles.mobileAccordionBody} ${
-                  !mobileDeliveryOpen ? styles.mobileAccordionBodyCollapsed : ''
+                  activeMobileDrawer === 'delivery' ? styles.mobileDrawerBodyOpen : ''
                 }`}
               >
+                <div className={styles.mobileDrawerHeader}>
+                  <div className={styles.mobileDrawerHandle} />
+                  <div className={styles.mobileDrawerHeaderRow}>
+                    <h3 className={styles.mobileDrawerHeading}>Delivery &amp; Shipping</h3>
+                    <button
+                      type="button"
+                      onClick={() => setActiveMobileDrawer(null)}
+                      className={styles.mobileDrawerCloseBtn}
+                      aria-label="Close delivery drawer"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className={styles.mobileDrawerScrollContent}>
               <div className={styles.fieldGrid}>
                 {/* Country/Region */}
                 <div className={`${styles.field} ${styles.fieldFull}`}>
@@ -1274,6 +1411,17 @@ export default function CheckoutPage() {
                   </div>
                 </div>
               </div>
+                </div>
+
+                <div className={styles.mobileDrawerFooter}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveMobileDrawer(null)}
+                    className={styles.mobileDrawerDoneBtn}
+                  >
+                    Save &amp; Continue
+                  </button>
+                </div>
               </div>
             </section>
 
@@ -1281,9 +1429,9 @@ export default function CheckoutPage() {
             <section className={styles.section} aria-label="Payment">
               <button
                 type="button"
-                className={`${styles.mobileAccordionBar} ${mobilePaymentOpen ? styles.mobileAccordionBarOpen : ''}`}
-                onClick={() => setMobilePaymentOpen((v) => !v)}
-                aria-expanded={mobilePaymentOpen}
+                className={styles.mobileAccordionBar}
+                onClick={() => setActiveMobileDrawer('payment')}
+                aria-expanded={activeMobileDrawer === 'payment'}
               >
                 <div className={styles.mobileAccordionLeft}>
                   <span className={styles.mobileAccordionBadge}>2</span>
@@ -1291,17 +1439,16 @@ export default function CheckoutPage() {
                     <div className={styles.mobileAccordionTitle}>Payment</div>
                     <p className={styles.mobileAccordionMeta}>
                       {paymentMethod === 'BANK_DEPOSIT'
-                        ? `Bank Account${receiptUrl ? ' · Receipt uploaded' : ' · Receipt required'}`
+                        ? `Bank Account${receiptUrl ? ' · Receipt uploaded' : ' · Tap pencil to upload receipt'}`
                         : paymentMethod === 'JAZZCASH'
-                          ? `JazzCash${receiptUrl ? ' · Receipt uploaded' : ' · Receipt required'}`
+                          ? `JazzCash${receiptUrl ? ' · Receipt uploaded' : ' · Tap pencil to upload receipt'}`
                           : 'Cash on Delivery (COD)'}
                     </p>
                   </div>
                 </div>
-                <i
-                  className={`fa fa-chevron-${mobilePaymentOpen ? 'up' : 'down'} ${styles.mobileAccordionChevron}`}
-                  aria-hidden="true"
-                />
+                <span className={styles.mobilePencilBtn} aria-hidden="true">
+                  <Pencil size={15} />
+                </span>
               </button>
 
               <div className={styles.desktopSectionHead}>
@@ -1311,9 +1458,25 @@ export default function CheckoutPage() {
 
               <div
                 className={`${styles.mobileAccordionBody} ${
-                  !mobilePaymentOpen ? styles.mobileAccordionBodyCollapsed : ''
+                  activeMobileDrawer === 'payment' ? styles.mobileDrawerBodyOpen : ''
                 }`}
               >
+                <div className={styles.mobileDrawerHeader}>
+                  <div className={styles.mobileDrawerHandle} />
+                  <div className={styles.mobileDrawerHeaderRow}>
+                    <h3 className={styles.mobileDrawerHeading}>Payment Method</h3>
+                    <button
+                      type="button"
+                      onClick={() => setActiveMobileDrawer(null)}
+                      className={styles.mobileDrawerCloseBtn}
+                      aria-label="Close payment drawer"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className={styles.mobileDrawerScrollContent}>
               <div className={styles.paymentContainer}>
                 {/* 1. Bank Deposit (Dynamic Admin Credentials + Receipt Form) */}
                 {storeSettings.bankEnabled && (
@@ -1483,6 +1646,17 @@ export default function CheckoutPage() {
                   </div>
                 )}
               </div>
+                </div>
+
+                <div className={styles.mobileDrawerFooter}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveMobileDrawer(null)}
+                    className={styles.mobileDrawerDoneBtn}
+                  >
+                    Done
+                  </button>
+                </div>
               </div>
             </section>
 
@@ -1490,9 +1664,9 @@ export default function CheckoutPage() {
             <section className={styles.section} aria-label="Billing address">
               <button
                 type="button"
-                className={`${styles.mobileAccordionBar} ${mobileBillingOpen ? styles.mobileAccordionBarOpen : ''}`}
-                onClick={() => setMobileBillingOpen((v) => !v)}
-                aria-expanded={mobileBillingOpen}
+                className={styles.mobileAccordionBar}
+                onClick={() => setActiveMobileDrawer('billing')}
+                aria-expanded={activeMobileDrawer === 'billing'}
               >
                 <div className={styles.mobileAccordionLeft}>
                   <span className={styles.mobileAccordionBadge}>3</span>
@@ -1503,10 +1677,9 @@ export default function CheckoutPage() {
                     </p>
                   </div>
                 </div>
-                <i
-                  className={`fa fa-chevron-${mobileBillingOpen ? 'up' : 'down'} ${styles.mobileAccordionChevron}`}
-                  aria-hidden="true"
-                />
+                <span className={styles.mobilePencilBtn} aria-hidden="true">
+                  <Pencil size={15} />
+                </span>
               </button>
 
               <div className={styles.desktopSectionHead}>
@@ -1517,9 +1690,25 @@ export default function CheckoutPage() {
 
               <div
                 className={`${styles.mobileAccordionBody} ${
-                  !mobileBillingOpen ? styles.mobileAccordionBodyCollapsed : ''
+                  activeMobileDrawer === 'billing' ? styles.mobileDrawerBodyOpen : ''
                 }`}
               >
+                <div className={styles.mobileDrawerHeader}>
+                  <div className={styles.mobileDrawerHandle} />
+                  <div className={styles.mobileDrawerHeaderRow}>
+                    <h3 className={styles.mobileDrawerHeading}>Billing Address</h3>
+                    <button
+                      type="button"
+                      onClick={() => setActiveMobileDrawer(null)}
+                      className={styles.mobileDrawerCloseBtn}
+                      aria-label="Close billing drawer"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className={styles.mobileDrawerScrollContent}>
               <div className={styles.billingGroup}>
                 <label
                   className={`${styles.billingOption} ${billingSame ? styles.billingOptionActive : ''}`}
@@ -1659,6 +1848,17 @@ export default function CheckoutPage() {
                   </div>
                 )}
               </div>
+                </div>
+
+                <div className={styles.mobileDrawerFooter}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveMobileDrawer(null)}
+                    className={styles.mobileDrawerDoneBtn}
+                  >
+                    Done
+                  </button>
+                </div>
               </div>
             </section>
 

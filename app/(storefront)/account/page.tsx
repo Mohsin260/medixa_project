@@ -214,9 +214,9 @@ export default function CustomerAccountPage() {
               </div>
 
               <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid #f3f4f6', fontSize: 13, color: '#6b7280' }}>
-                Have an order reference but no account?{' '}
+                Want to check a shipment status?{' '}
                 <Link href="/track-order" style={{ color: '#052263', fontWeight: 600 }}>
-                  Track Guest Order →
+                  Track Your Order →
                 </Link>
               </div>
             </div>

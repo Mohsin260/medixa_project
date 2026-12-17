@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { db } from '@/lib/db';
+import { formatPaymentMethodLabel, resolveOrderPaymentMethod } from '@/lib/payments/format-payment-method';
 import InvoiceClientActions from './InvoiceClientActions';
 
 export const instant = false;
@@ -21,12 +22,18 @@ export default async function OrderInvoicePage({ params }: Props) {
     },
     include: {
       items: true,
+      transactions: {
+        orderBy: { createdAt: 'desc' },
+        take: 1,
+      },
     },
   });
 
   if (!order) {
     notFound();
   }
+
+  const paymentMethodLabel = formatPaymentMethodLabel(resolveOrderPaymentMethod(order));
 
   const formattedDate = new Date(order.createdAt).toLocaleDateString('en-GB', {
     day: '2-digit',
@@ -134,7 +141,7 @@ export default async function OrderInvoicePage({ params }: Props) {
               <div style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: '#718096' }}>Payment Method:</span>
-                  <strong style={{ color: '#1a202c' }}>{order.paymentMethod} (Cash on Delivery)</strong>
+                  <strong style={{ color: '#1a202c' }}>{paymentMethodLabel}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: '#718096' }}>Payment Status:</span>

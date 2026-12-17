@@ -30,6 +30,7 @@ export async function GET() {
       freeShippingThreshold: 10000,
       estimatedDeliveryDays: '3-5 Working Days',
       codEnabled: true,
+      requireLoginForCheckout: false,
       codNote: 'Cash on Delivery is available in Lahore & Islamabad. Customers from other cities, please avail the bank transfer facility. Pay in cash when your order arrives at your doorstep.',
       jazzcashEnabled: true,
       jazzcashAccountTitle: 'Medixa Essentials',

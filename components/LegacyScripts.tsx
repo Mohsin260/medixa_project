@@ -69,13 +69,23 @@ export default function LegacyScripts() {
       }
     };
 
-    const startTimer = window.setTimeout(() => {
-      load();
-    }, 50);
+    let startTimer: number | undefined;
+    const triggerLoad = () => {
+      startTimer = window.setTimeout(() => {
+        if (!cancelled) load();
+      }, 300);
+    };
+
+    if (document.readyState === 'complete') {
+      triggerLoad();
+    } else {
+      window.addEventListener('load', triggerLoad, { once: true });
+    }
 
     return () => {
       cancelled = true;
-      window.clearTimeout(startTimer);
+      window.removeEventListener('load', triggerLoad);
+      if (startTimer !== undefined) window.clearTimeout(startTimer);
     };
   }, []);
 

@@ -11,7 +11,7 @@ export default function TopBanner() {
     <div className="top-banner-area">
       <div className="container">
         <div className="row">
-          {products.slice(0, 4).map((product) => (
+          {products.slice(0, 4).map((product, idx) => (
             <div key={product.slug} className="col-md-3 col-sm-6 col-xs-12">
               <Link href={`/products/${product.slug}`}>
                 <div className="single-top-banner">
@@ -21,7 +21,8 @@ export default function TopBanner() {
                       alt={product.title}
                       width={600}
                       height={900}
-                      loading="eager"
+                      loading={idx < 2 ? 'eager' : 'lazy'}
+                      decoding="async"
                       sizes="(max-width: 767px) 50vw, 25vw"
                       style={{ width: '100%', height: 'auto' }}
                     />

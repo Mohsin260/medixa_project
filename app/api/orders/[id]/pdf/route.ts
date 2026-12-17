@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { generateInvoicePdfBuffer } from '@/lib/invoice-pdf';
+import { formatPaymentMethodLabel, resolveOrderPaymentMethod } from '@/lib/payments/format-payment-method';
 
 export async function GET(
   request: NextRequest,
@@ -23,6 +24,10 @@ export async function GET(
       },
       include: {
         items: true,
+        transactions: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
       },
     });
 
@@ -33,7 +38,7 @@ export async function GET(
     const pdfBuffer = generateInvoicePdfBuffer({
       orderNumber: order.orderNumber,
       createdAt: order.createdAt,
-      paymentMethod: order.paymentMethod,
+      paymentMethod: formatPaymentMethodLabel(resolveOrderPaymentMethod(order)),
       paymentStatus: order.paymentStatus,
       customerName: order.shipFullName,
       customerEmail: order.email,

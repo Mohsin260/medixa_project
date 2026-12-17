@@ -42,6 +42,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    return NextResponse.json(
+      { error: 'Please provide a valid email address.' },
+      { status: 400 },
+    );
+  }
+
   const normalizedMethod = String(paymentMethod || 'COD').toUpperCase();
 
   if (
@@ -72,11 +79,23 @@ export async function POST(request: NextRequest) {
 
   // 1. Resolve user ID safely and ensure it genuinely exists in Prisma User table
   let validUserId: string | null = null;
+  let isAuthenticatedSession = false;
 
   try {
     const { data: session } = await getAuthSession();
     const sessionUserId = session?.user?.id ? String(session.user.id) : null;
     const sessionEmail = session?.user?.email ? String(session.user.email).toLowerCase().trim() : null;
+    isAuthenticatedSession = Boolean(sessionUserId || sessionEmail);
+
+    const loginSetting = await db.storeSetting.findUnique({
+      where: { key: 'requireLoginForCheckout' },
+    });
+    if (loginSetting?.value === true && !isAuthenticatedSession) {
+      return NextResponse.json(
+        { error: 'Please sign in to your account before completing checkout.', requireLogin: true },
+        { status: 401 },
+      );
+    }
 
     // Check if user exists in db.user by session id
     if (sessionUserId) {
@@ -116,6 +135,19 @@ export async function POST(request: NextRequest) {
               phone: userByEmail.phone || trimmedPhone,
             },
           }).catch(() => {});
+        }
+      } else if (!userByEmail) {
+        const createdCustomer = await db.user.create({
+          data: {
+            email: trimmedEmail,
+            name: trimmedName,
+            phone: trimmedPhone,
+            role: 'CUSTOMER',
+          },
+          select: { id: true },
+        }).catch(() => null);
+        if (createdCustomer) {
+          validUserId = createdCustomer.id;
         }
       }
     }

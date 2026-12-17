@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import styles from './CustomerConcierge.module.css';
 
 interface ProductPreview {
@@ -29,6 +30,7 @@ interface Message {
 }
 
 export default function CustomerConcierge() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -307,6 +309,10 @@ export default function CustomerConcierge() {
       );
     }
   };
+
+  if (pathname?.startsWith('/checkout')) {
+    return null;
+  }
 
   return (
     <>

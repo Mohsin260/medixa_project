@@ -11,6 +11,7 @@ import {
   Search,
   Shield,
   ShieldCheck,
+  ShoppingBag,
   UserCheck,
   UserPlus,
   Users,
@@ -20,6 +21,16 @@ import { cn } from '@/lib/utils';
 import { AdminFullPage } from '@/components/admin/admin-full-page';
 
 export type StaffRole = 'admin' | 'editor' | 'user';
+
+export interface CustomerOrderSummary {
+  id: string;
+  orderNumber: string;
+  status: string;
+  paymentStatus: string;
+  paymentMethod: string;
+  total: number;
+  createdAt: string;
+}
 
 export interface ManagedUser {
   id: string;
@@ -31,6 +42,8 @@ export interface ManagedUser {
   phone: string | null;
   status: string;
   orderCount: number;
+  totalSpent?: number;
+  orders?: CustomerOrderSummary[];
 }
 
 const ROLE_LABEL: Record<StaffRole, string> = {
@@ -54,6 +67,7 @@ export function UsersManager({
   const [roleFilter, setRoleFilter] = useState<'all' | StaffRole>('all');
 
   const [showAddPage, setShowAddPage] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState<ManagedUser | null>(null);
   const [actionMenuUser, setActionMenuUser] = useState<string | null>(null);
 
   const fetchUsers = useCallback(async () => {
@@ -153,6 +167,16 @@ export function UsersManager({
     } finally {
       setActionMenuUser(null);
     }
+  }
+
+  if (selectedCustomer) {
+    return (
+      <CustomerOrderHistoryPage
+        customer={selectedCustomer}
+        onClose={() => setSelectedCustomer(null)}
+        onToggleSidebar={onToggleSidebar}
+      />
+    );
   }
 
   if (showAddPage) {
@@ -436,7 +460,18 @@ export function UsersManager({
 
                       {/* Orders */}
                       <td className="py-3.5 text-xs font-medium text-[#49616e]">
-                        {u.orderCount > 0 ? `${u.orderCount} orders` : '—'}
+                        {u.orderCount > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedCustomer(u)}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#eef1f8] px-2.5 py-0.5 text-[11px] font-semibold text-[#052263] hover:bg-[#dfe5f3]"
+                          >
+                            <ShoppingBag size={11} />
+                            {u.orderCount} {u.orderCount === 1 ? 'order' : 'orders'}
+                          </button>
+                        ) : (
+                          '—'
+                        )}
                       </td>
 
                       {/* Joined Date */}
@@ -461,6 +496,16 @@ export function UsersManager({
 
                           {actionMenuUser === u.id && (
                             <div className="absolute right-5 z-20 mt-1 w-52 rounded-xl border border-[#dde5ec] bg-white p-1 shadow-lg">
+                              <button
+                                onClick={() => {
+                                  setSelectedCustomer(u);
+                                  setActionMenuUser(null);
+                                }}
+                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#2c3851] hover:bg-[#f4f6f9]"
+                              >
+                                <ShoppingBag size={14} className="text-[#052263]" />
+                                View Order History ({u.orderCount})
+                              </button>
                               {!isAdmin && (
                                 <button
                                   onClick={() => handleSetRole(u, 'admin')}
@@ -702,6 +747,99 @@ function AddUserPage({
           </Button>
         </div>
       </form>
+    </AdminFullPage>
+  );
+}
+
+function CustomerOrderHistoryPage({
+  customer,
+  onClose,
+  onToggleSidebar,
+}: {
+  customer: ManagedUser;
+  onClose: () => void;
+  onToggleSidebar?: () => void;
+}) {
+  const orders = customer.orders || [];
+  const totalSpent = customer.totalSpent ?? orders.reduce((sum, o) => sum + o.total, 0);
+
+  return (
+    <AdminFullPage
+      title={customer.name}
+      subtitle={`${customer.email}${customer.phone ? ` · ${customer.phone}` : ''}`}
+      icon={<ShoppingBag size={20} />}
+      onClose={onClose}
+      onToggleSidebar={onToggleSidebar}
+      backLabel="Back to users & customers"
+    >
+      <div className="mx-auto max-w-4xl space-y-5">
+        {/* Customer Summary */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-[#e7ecf0] bg-white p-4 shadow-[0_4px_18px_rgba(19,27,46,0.04)]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7f8b97]">Customer Email</p>
+            <p className="mt-1 text-xs font-semibold text-[#131b2e] break-all">{customer.email}</p>
+          </div>
+          <div className="rounded-2xl border border-[#e7ecf0] bg-white p-4 shadow-[0_4px_18px_rgba(19,27,46,0.04)]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7f8b97]">Total Orders</p>
+            <p className="mt-1 text-xl font-bold text-[#052263]">{customer.orderCount}</p>
+          </div>
+          <div className="rounded-2xl border border-[#e7ecf0] bg-white p-4 shadow-[0_4px_18px_rgba(19,27,46,0.04)]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7f8b97]">Lifetime Spend</p>
+            <p className="mt-1 text-xl font-bold text-[#1b7a54]">PKR {totalSpent.toLocaleString()}</p>
+          </div>
+        </div>
+
+        {/* Order History Table */}
+        <div className="rounded-2xl border border-[#e7ecf0] bg-white shadow-[0_4px_18px_rgba(19,27,46,0.04)] overflow-hidden">
+          <div className="border-b border-[#edf1f5] px-5 py-4">
+            <h3 className="text-sm font-semibold text-[#131b2e]">Order History ({orders.length})</h3>
+          </div>
+          {orders.length === 0 ? (
+            <div className="p-10 text-center text-xs text-[#7e8a96]">
+              No orders placed by this customer yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#edf1f5] text-[11px] font-semibold uppercase tracking-wider text-[#8d99a5]">
+                    <th className="py-3 pl-5">Order #</th>
+                    <th className="py-3">Date</th>
+                    <th className="py-3">Payment</th>
+                    <th className="py-3">Status</th>
+                    <th className="py-3 pr-5 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#edf1f5] text-xs">
+                  {orders.map((o) => (
+                    <tr key={o.id} className="hover:bg-[#fafcfd]">
+                      <td className="py-3 pl-5 font-bold text-[#052263]">{o.orderNumber}</td>
+                      <td className="py-3 text-[#64748b]">
+                        {new Date(o.createdAt).toLocaleDateString('en-PK', {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                        })}
+                      </td>
+                      <td className="py-3 font-medium text-[#263145]">
+                        {o.paymentMethod} · {o.paymentStatus}
+                      </td>
+                      <td className="py-3">
+                        <span className="rounded-full bg-[#eef1f8] px-2.5 py-0.5 text-[10px] font-semibold text-[#052263]">
+                          {o.status}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-5 text-right font-bold text-[#131b2e]">
+                        PKR {o.total.toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
     </AdminFullPage>
   );
 }

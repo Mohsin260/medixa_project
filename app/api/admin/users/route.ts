@@ -23,37 +23,113 @@ export async function GET() {
       FROM neon_auth."user" 
       ORDER BY "createdAt" DESC`;
 
-    // 2. Fetch Prisma users to correlate order counts & details
-    const prismaUsers = await db.user.findMany({
-      select: {
-        id: true,
-        email: true,
-        phone: true,
-        status: true,
-        _count: {
-          select: {
-            orders: true,
-          },
+    // 2. Fetch Prisma users & all orders to build complete customer profiles + order history
+    const [prismaUsers, allOrders] = await Promise.all([
+      db.user.findMany({
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          phone: true,
+          role: true,
+          status: true,
+          createdAt: true,
         },
-      },
-    });
+      }),
+      db.order.findMany({
+        select: {
+          id: true,
+          orderNumber: true,
+          email: true,
+          phone: true,
+          shipFullName: true,
+          status: true,
+          paymentStatus: true,
+          paymentMethod: true,
+          total: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+
+    const ordersByEmail = new Map<
+      string,
+      Array<{
+        id: string;
+        orderNumber: string;
+        status: string;
+        paymentStatus: string;
+        paymentMethod: string;
+        total: number;
+        createdAt: string;
+      }>
+    >();
+
+    for (const o of allOrders) {
+      const key = o.email.toLowerCase().trim();
+      const list = ordersByEmail.get(key) || [];
+      list.push({
+        id: o.id,
+        orderNumber: o.orderNumber,
+        status: o.status,
+        paymentStatus: o.paymentStatus,
+        paymentMethod: o.paymentMethod,
+        total: Number(o.total),
+        createdAt: o.createdAt.toISOString(),
+      });
+      ordersByEmail.set(key, list);
+    }
 
     const prismaMap = new Map(prismaUsers.map((u) => [u.email.toLowerCase(), u]));
+    const seenEmails = new Set<string>();
 
-    const users = neonUsers.map((u) => {
-      const p = prismaMap.get(u.email.toLowerCase());
+    const neonFormatted = neonUsers.map((u) => {
+      const emailKey = u.email.toLowerCase();
+      seenEmails.add(emailKey);
+      const p = prismaMap.get(emailKey);
+      const custOrders = ordersByEmail.get(emailKey) || [];
+      const totalSpent = custOrders.reduce((sum, ord) => sum + ord.total, 0);
+
       return {
         id: u.id,
-        name: u.name || 'Unnamed',
+        name: u.name || p?.name || 'Unnamed',
         email: u.email,
         role: (u.role || 'user').toLowerCase(),
         emailVerified: Boolean(u.emailVerified),
         createdAt: u.createdAt.toISOString(),
         phone: p?.phone || null,
         status: p?.status || 'ACTIVE',
-        orderCount: p?._count?.orders ?? 0,
+        orderCount: custOrders.length,
+        totalSpent,
+        orders: custOrders,
       };
     });
+
+    // Include Prisma-only customers / guest-checkout visitors
+    const visitorUsers = prismaUsers
+      .filter((p) => !seenEmails.has(p.email.toLowerCase()))
+      .map((p) => {
+        const emailKey = p.email.toLowerCase();
+        seenEmails.add(emailKey);
+        const custOrders = ordersByEmail.get(emailKey) || [];
+        const totalSpent = custOrders.reduce((sum, ord) => sum + ord.total, 0);
+        return {
+          id: p.id,
+          name: p.name || 'Guest Customer',
+          email: p.email,
+          role: p.role === 'ADMIN' ? 'admin' : p.role === 'EDITOR' ? 'editor' : 'user',
+          emailVerified: false,
+          createdAt: p.createdAt.toISOString(),
+          phone: p.phone || null,
+          status: p.status || 'ACTIVE',
+          orderCount: custOrders.length,
+          totalSpent,
+          orders: custOrders,
+        };
+      });
+
+    const users = [...neonFormatted, ...visitorUsers];
 
     return NextResponse.json({ users });
   } catch (err) {
