@@ -179,7 +179,7 @@ export default function CheckoutPage() {
           }
         }
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         setAuthChecked(true);
       });
@@ -221,7 +221,7 @@ export default function CheckoutPage() {
           if (a.phone) setPhone(a.phone);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -263,7 +263,7 @@ export default function CheckoutPage() {
           return prev;
         });
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         setSettingsChecked(true);
       });
@@ -278,7 +278,7 @@ export default function CheckoutPage() {
           mode: data.mode === 'live' ? 'live' : 'sandbox',
         });
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         setSettingsChecked(true);
       });
@@ -525,11 +525,11 @@ export default function CheckoutPage() {
       const billingAddress = billingSame
         ? shippingAddress
         : {
-            street: billAddress2 ? `${billAddress1.trim()}, ${billAddress2.trim()}` : billAddress1.trim(),
-            city: billCity.trim(),
-            state: billProvince,
-            postalCode: billPostalCode.trim(),
-          };
+          street: billAddress2 ? `${billAddress1.trim()}, ${billAddress2.trim()}` : billAddress1.trim(),
+          city: billCity.trim(),
+          state: billProvince,
+          postalCode: billPostalCode.trim(),
+        };
 
       const billFullName = billingSame
         ? fullName
@@ -1124,9 +1124,8 @@ export default function CheckoutPage() {
       ) : (
         <form onSubmit={handleSubmitOrder} className={styles.layoutGrid} noValidate>
           <div
-            className={`${styles.mobileDrawerBackdrop} ${
-              activeMobileDrawer ? styles.mobileDrawerBackdropOpen : ''
-            }`}
+            className={`${styles.mobileDrawerBackdrop} ${activeMobileDrawer ? styles.mobileDrawerBackdropOpen : ''
+              }`}
             onClick={() => setActiveMobileDrawer(null)}
             aria-hidden="true"
           />
@@ -1136,13 +1135,13 @@ export default function CheckoutPage() {
             {/* Section 1: Contact */}
             <section className={styles.section} aria-label="Contact">
               <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Contact</h2>
+                {/* <h2 className={styles.sectionTitle}>Contact</h2> */}
                 {/* <Link href="/login" className={styles.signinLink}>
                   Sign in
                 </Link> */}
               </div>
 
-              <div className={styles.field}>
+              {/* <div className={styles.field}>
                 <label className={styles.inputLabel} htmlFor="contact-email">
                   Email <span style={{ color: '#dc2626' }}>*</span>
                 </label>
@@ -1166,11 +1165,11 @@ export default function CheckoutPage() {
                   onChange={(e) => setNewsOffers(e.target.checked)}
                 />
                 <span className={styles.checkboxLabel}>Email me with news and offers</span>
-              </label>
+              </label> */}
             </section>
 
             {/* Section 2: Delivery */}
-            <section className={styles.section} aria-label="Delivery">
+            <section className={styles.section} aria-label="Delivery And Personal Details">
               <button
                 type="button"
                 className={styles.mobileAccordionBar}
@@ -1195,14 +1194,13 @@ export default function CheckoutPage() {
 
               <div className={styles.desktopSectionHead}>
                 <div className={styles.sectionHeader}>
-                  <h2 className={styles.sectionTitle}>Delivery</h2>
+                  <h2 className={styles.sectionTitle}>Delivery And Personal Details</h2>
                 </div>
               </div>
 
               <div
-                className={`${styles.mobileAccordionBody} ${
-                  activeMobileDrawer === 'delivery' ? styles.mobileDrawerBodyOpen : ''
-                }`}
+                className={`${styles.mobileAccordionBody} ${activeMobileDrawer === 'delivery' ? styles.mobileDrawerBodyOpen : ''
+                  }`}
               >
                 <div className={styles.mobileDrawerHeader}>
                   <div className={styles.mobileDrawerHandle} />
@@ -1220,197 +1218,224 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className={styles.mobileDrawerScrollContent}>
-              <div className={styles.fieldGrid}>
-                {/* Country/Region */}
-                <div className={`${styles.field} ${styles.fieldFull}`}>
-                  <label className={styles.inputLabel} htmlFor="shipping-country">
-                    Country/Region
+                  <div className={styles.fieldGrid}>
+                    {/* Country/Region */}
+                    <div className={`${styles.field} ${styles.fieldFull}`}>
+                      <label className={styles.inputLabel} htmlFor="shipping-country">
+                        Country/Region
+                      </label>
+                      <select
+                        id="shipping-country"
+                        name="countryCode"
+                        className={styles.selectField}
+                        defaultValue="PK"
+                      >
+                        <option value="PK">Pakistan</option>
+                      </select>
+                    </div>
+
+                    {/* First Name & Last Name */}
+                    <div className={styles.field}>
+                      <label className={styles.inputLabel} htmlFor="first-name">
+                        First name <span style={{ color: '#dc2626' }}>*</span>
+                      </label>
+                      <input
+                        id="first-name"
+                        type="text"
+                        className={styles.inputField}
+                        required
+                        placeholder="First name"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        autoComplete="given-name"
+                      />
+                    </div>
+
+                    <div className={styles.field}>
+                      <label className={styles.inputLabel} htmlFor="last-name">
+                        Last name <span style={{ color: '#dc2626' }}>*</span>
+                      </label>
+                      <input
+                        id="last-name"
+                        type="text"
+                        className={styles.inputField}
+                        required
+                        placeholder="Last name"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        autoComplete="family-name"
+                      />
+                    </div>
+
+                    <div className={styles.field}>
+                      <label className={styles.inputLabel} htmlFor="contact-email">
+                        Email <span style={{ color: '#dc2626' }}>*</span>
+                      </label>
+                      <input
+                        id="contact-email"
+                        type="email"
+                        className={styles.inputField}
+                        required
+                        placeholder="Email address (required for order tracking)"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        autoComplete="email"
+                      />
+                    </div>
+                    <label className={styles.checkboxRow}>
+                      <input
+                        type="checkbox"
+                        className={styles.checkboxInput}
+                        checked={newsOffers}
+                        onChange={(e) => setNewsOffers(e.target.checked)}
+                      />
+                      <span className={styles.checkboxLabel}>Email me with news and offers</span>
+                    </label>
+
+
+                    {/* Street Address */}
+                    <div className={`${styles.field} ${styles.fieldFull}`}>
+                      <label className={styles.inputLabel} htmlFor="shipping-address1">
+                        Address <span style={{ color: '#dc2626' }}>*</span>
+                      </label>
+                      <input
+                        id="shipping-address1"
+                        type="text"
+                        className={styles.inputField}
+                        required
+                        placeholder="Address (House number, street, area)"
+                        value={address1}
+                        onChange={(e) => setAddress1(e.target.value)}
+                        autoComplete="street-address"
+                      />
+                    </div>
+
+                    {/* Apartment, Suite (optional) */}
+                    <div className={`${styles.field} ${styles.fieldFull}`}>
+                      <label className={styles.inputLabel} htmlFor="shipping-address2">
+                        Apartment, suite, etc. (optional)
+                      </label>
+                      <input
+                        id="shipping-address2"
+                        type="text"
+                        className={styles.inputField}
+                        placeholder="Apartment, suite, unit, etc."
+                        value={address2}
+                        onChange={(e) => setAddress2(e.target.value)}
+                      />
+                    </div>
+
+                    {/* City & Postal Code */}
+                    <div className={styles.field}>
+                      <label className={styles.inputLabel} htmlFor="shipping-city">
+                        City <span style={{ color: '#dc2626' }}>*</span>
+                      </label>
+                      <input
+                        id="shipping-city"
+                        type="text"
+                        className={styles.inputField}
+                        required
+                        placeholder="City (e.g. Lahore, Karachi, Islamabad)"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        autoComplete="address-level2"
+                      />
+                    </div>
+
+                    <div className={styles.field}>
+                      <label className={styles.inputLabel} htmlFor="shipping-postalCode">
+                        Postal code (optional)
+                      </label>
+                      <input
+                        id="shipping-postalCode"
+                        type="text"
+                        className={styles.inputField}
+                        placeholder="Postal code"
+                        value={postalCode}
+                        onChange={(e) => setPostalCode(e.target.value)}
+                        autoComplete="postal-code"
+                      />
+                    </div>
+
+                    {/* Province */}
+                    <div className={`${styles.field} ${styles.fieldFull}`}>
+                      <label className={styles.inputLabel}>Province <span style={{ color: '#dc2626' }}>*</span></label>
+                      <select
+                        className={styles.selectField}
+                        value={province}
+                        onChange={(e) => setProvince(e.target.value)}
+                        required
+                      >
+                        {PAKISTAN_PROVINCES.map((prov) => (
+                          <option key={prov} value={prov}>
+                            {prov}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Phone */}
+                    <div className={`${styles.field} ${styles.fieldFull}`}>
+                      <label className={styles.inputLabel} htmlFor="shipping-phone">
+                        Phone <span style={{ color: '#dc2626' }}>*</span>
+                      </label>
+                      <input
+                        id="shipping-phone"
+                        type="tel"
+                        className={styles.inputField}
+                        required
+                        placeholder="03XX XXXXXXX"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        autoComplete="tel"
+                      />
+                      <span className={styles.fieldHelper}>In case we need to contact you about your order</span>
+                    </div>
+                  </div>
+
+                  {/* Delivery Checkboxes */}
+                  <label className={styles.checkboxRow}>
+                    <input
+                      type="checkbox"
+                      className={styles.checkboxInput}
+                      checked={saveInfo}
+                      onChange={(e) => setSaveInfo(e.target.checked)}
+                    />
+                    <span className={styles.checkboxLabel}>Save this information for next time</span>
                   </label>
-                  <select
-                    id="shipping-country"
-                    name="countryCode"
-                    className={styles.selectField}
-                    defaultValue="PK"
-                  >
-                    <option value="PK">Pakistan</option>
-                  </select>
-                </div>
 
-                {/* First Name & Last Name */}
-                <div className={styles.field}>
-                  <label className={styles.inputLabel} htmlFor="first-name">
-                    First name
+                  <label className={styles.checkboxRow}>
+                    <input
+                      type="checkbox"
+                      className={styles.checkboxInput}
+                      checked={whatsappOffers}
+                      onChange={(e) => setWhatsappOffers(e.target.checked)}
+                    />
+                    <span className={styles.checkboxLabel}>Message me on WhatsApp with news and offers</span>
                   </label>
-                  <input
-                    id="first-name"
-                    type="text"
-                    className={styles.inputField}
-                    required
-                    placeholder="First name"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    autoComplete="given-name"
-                  />
-                </div>
 
-                <div className={styles.field}>
-                  <label className={styles.inputLabel} htmlFor="last-name">
-                    Last name
-                  </label>
-                  <input
-                    id="last-name"
-                    type="text"
-                    className={styles.inputField}
-                    required
-                    placeholder="Last name"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    autoComplete="family-name"
-                  />
-                </div>
-
-                {/* Street Address */}
-                <div className={`${styles.field} ${styles.fieldFull}`}>
-                  <label className={styles.inputLabel} htmlFor="shipping-address1">
-                    Address
-                  </label>
-                  <input
-                    id="shipping-address1"
-                    type="text"
-                    className={styles.inputField}
-                    required
-                    placeholder="Address (House number, street, area)"
-                    value={address1}
-                    onChange={(e) => setAddress1(e.target.value)}
-                    autoComplete="street-address"
-                  />
-                </div>
-
-                {/* Apartment, Suite (optional) */}
-                <div className={`${styles.field} ${styles.fieldFull}`}>
-                  <label className={styles.inputLabel} htmlFor="shipping-address2">
-                    Apartment, suite, etc. (optional)
-                  </label>
-                  <input
-                    id="shipping-address2"
-                    type="text"
-                    className={styles.inputField}
-                    placeholder="Apartment, suite, unit, etc."
-                    value={address2}
-                    onChange={(e) => setAddress2(e.target.value)}
-                  />
-                </div>
-
-                {/* City & Postal Code */}
-                <div className={styles.field}>
-                  <label className={styles.inputLabel} htmlFor="shipping-city">
-                    City
-                  </label>
-                  <input
-                    id="shipping-city"
-                    type="text"
-                    className={styles.inputField}
-                    required
-                    placeholder="City (e.g. Lahore, Karachi, Islamabad)"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    autoComplete="address-level2"
-                  />
-                </div>
-
-                <div className={styles.field}>
-                  <label className={styles.inputLabel} htmlFor="shipping-postalCode">
-                    Postal code (optional)
-                  </label>
-                  <input
-                    id="shipping-postalCode"
-                    type="text"
-                    className={styles.inputField}
-                    placeholder="Postal code"
-                    value={postalCode}
-                    onChange={(e) => setPostalCode(e.target.value)}
-                    autoComplete="postal-code"
-                  />
-                </div>
-
-                {/* Province */}
-                <div className={`${styles.field} ${styles.fieldFull}`}>
-                  <label className={styles.inputLabel}>Province</label>
-                  <select
-                    className={styles.selectField}
-                    value={province}
-                    onChange={(e) => setProvince(e.target.value)}
-                  >
-                    {PAKISTAN_PROVINCES.map((prov) => (
-                      <option key={prov} value={prov}>
-                        {prov}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Phone */}
-                <div className={`${styles.field} ${styles.fieldFull}`}>
-                  <label className={styles.inputLabel} htmlFor="shipping-phone">
-                    Phone
-                  </label>
-                  <input
-                    id="shipping-phone"
-                    type="tel"
-                    className={styles.inputField}
-                    required
-                    placeholder="03XX XXXXXXX"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    autoComplete="tel"
-                  />
-                  <span className={styles.fieldHelper}>In case we need to contact you about your order</span>
-                </div>
-              </div>
-
-              {/* Delivery Checkboxes */}
-              <label className={styles.checkboxRow}>
-                <input
-                  type="checkbox"
-                  className={styles.checkboxInput}
-                  checked={saveInfo}
-                  onChange={(e) => setSaveInfo(e.target.checked)}
-                />
-                <span className={styles.checkboxLabel}>Save this information for next time</span>
-              </label>
-
-              <label className={styles.checkboxRow}>
-                <input
-                  type="checkbox"
-                  className={styles.checkboxInput}
-                  checked={whatsappOffers}
-                  onChange={(e) => setWhatsappOffers(e.target.checked)}
-                />
-                <span className={styles.checkboxLabel}>Message me on WhatsApp with news and offers</span>
-              </label>
-
-              {/* Shipping Method (inside Delivery) */}
-              <div style={{ marginTop: 20 }}>
-                <h3 className={styles.sectionTitle} style={{ fontSize: 15, marginBottom: 10 }}>
-                  Shipping method
-                </h3>
-                <div className={styles.shippingBox}>
-                  <div className={styles.shippingOption}>
-                    <div className={styles.shippingRadioGroup}>
-                      <input type="radio" checked readOnly className={styles.paymentRadio} />
-                      <div>
-                        <div className={styles.shippingTitle}>
-                          {deliveryFee === 0 ? 'Free Shipping' : 'Standard Nationwide Delivery'}
+                  {/* Shipping Method (inside Delivery) */}
+                  <div style={{ marginTop: 20 }}>
+                    <h3 className={styles.sectionTitle} style={{ fontSize: 15, marginBottom: 10 }}>
+                      Shipping method
+                    </h3>
+                    <div className={styles.shippingBox}>
+                      <div className={styles.shippingOption}>
+                        <div className={styles.shippingRadioGroup}>
+                          <input type="radio" checked readOnly className={styles.paymentRadio} />
+                          <div>
+                            <div className={styles.shippingTitle}>
+                              {deliveryFee === 0 ? 'Free Shipping' : 'Standard Nationwide Delivery'}
+                            </div>
+                            <div className={styles.shippingSub}>Dispatched via TCS / PostEx (3-5 business days)</div>
+                          </div>
                         </div>
-                        <div className={styles.shippingSub}>Dispatched via TCS / PostEx (3-5 business days)</div>
+                        <span className={styles.shippingPrice}>
+                          {deliveryFee === 0 ? 'Free' : `Rs ${deliveryFee.toLocaleString('en-PK')}`}
+                        </span>
                       </div>
                     </div>
-                    <span className={styles.shippingPrice}>
-                      {deliveryFee === 0 ? 'Free' : `Rs ${deliveryFee.toLocaleString('en-PK')}`}
-                    </span>
                   </div>
-                </div>
-              </div>
                 </div>
 
                 <div className={styles.mobileDrawerFooter}>
@@ -1457,9 +1482,8 @@ export default function CheckoutPage() {
               </div>
 
               <div
-                className={`${styles.mobileAccordionBody} ${
-                  activeMobileDrawer === 'payment' ? styles.mobileDrawerBodyOpen : ''
-                }`}
+                className={`${styles.mobileAccordionBody} ${activeMobileDrawer === 'payment' ? styles.mobileDrawerBodyOpen : ''
+                  }`}
               >
                 <div className={styles.mobileDrawerHeader}>
                   <div className={styles.mobileDrawerHandle} />
@@ -1477,175 +1501,175 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className={styles.mobileDrawerScrollContent}>
-              <div className={styles.paymentContainer}>
-                {/* 1. Bank Deposit (Dynamic Admin Credentials + Receipt Form) */}
-                {storeSettings.bankEnabled && (
-                  <div className={styles.paymentItem}>
-                    <div
-                      className={`${styles.paymentHeader} ${paymentMethod === 'BANK_DEPOSIT' ? styles.paymentHeaderSelected : ''}`}
-                      onClick={() => setPaymentMethod('BANK_DEPOSIT')}
-                    >
-                      <div className={styles.paymentLabelWrap}>
-                        <input
-                          type="radio"
-                          id="pay-bank"
-                          name="paymentMethod"
-                          value="BANK_DEPOSIT"
-                          checked={paymentMethod === 'BANK_DEPOSIT'}
-                          onChange={() => setPaymentMethod('BANK_DEPOSIT')}
-                          className={styles.paymentRadio}
-                        />
-                        <label htmlFor="pay-bank" className={styles.paymentLabelText}>
-                          Bank Account (Bank Deposit)
-                        </label>
-                      </div>
-                      <div className={styles.paymentIcons}>
-                        <i className="fa fa-university" aria-hidden="true" />
-                      </div>
-                    </div>
-
-                    {paymentMethod === 'BANK_DEPOSIT' && (
-                      <div className={styles.paymentCollapse}>
-                        <div className={styles.bankNoticeCard}>
-                          <div style={{ fontWeight: 700, color: '#052263', marginBottom: 10 }}>
-                            Bank Account Information:
+                  <div className={styles.paymentContainer}>
+                    {/* 1. Bank Deposit (Dynamic Admin Credentials + Receipt Form) */}
+                    {storeSettings.bankEnabled && (
+                      <div className={styles.paymentItem}>
+                        <div
+                          className={`${styles.paymentHeader} ${paymentMethod === 'BANK_DEPOSIT' ? styles.paymentHeaderSelected : ''}`}
+                          onClick={() => setPaymentMethod('BANK_DEPOSIT')}
+                        >
+                          <div className={styles.paymentLabelWrap}>
+                            <input
+                              type="radio"
+                              id="pay-bank"
+                              name="paymentMethod"
+                              value="BANK_DEPOSIT"
+                              checked={paymentMethod === 'BANK_DEPOSIT'}
+                              onChange={() => setPaymentMethod('BANK_DEPOSIT')}
+                              className={styles.paymentRadio}
+                            />
+                            <label htmlFor="pay-bank" className={styles.paymentLabelText}>
+                              Bank Account (Bank Deposit)
+                            </label>
                           </div>
-                          <div className={styles.bankRow}>
-                            <span className={styles.bankLabel}>Account Title:</span>
-                            <span className={styles.bankValue}>{storeSettings.bankAccountTitle}</span>
-                          </div>
-                          <div className={styles.bankRow}>
-                            <span className={styles.bankLabel}>Bank:</span>
-                            <span className={styles.bankValue}>{storeSettings.bankName}</span>
-                          </div>
-                          <div className={styles.bankRow}>
-                            <span className={styles.bankLabel}>IBAN / Account #:</span>
-                            <span className={styles.bankValue}>{storeSettings.bankIban}</span>
-                          </div>
-
-                          <p className={styles.bankNoticeText}>
-                            {storeSettings.bankNote}
-                            <br />
-                            WhatsApp: <strong style={{ color: '#052263' }}>{storeSettings.whatsapp}</strong>
-                          </p>
-
-                          <div className={styles.bankActionButtons}>
-                            <button
-                              type="button"
-                              onClick={handleCopyBank}
-                              className={styles.btnSecondarySmall}
-                            >
-                              <i className="fa fa-clone" aria-hidden="true" />
-                              {copiedBank ? 'Details Copied!' : 'Copy Bank Details'}
-                            </button>
+                          <div className={styles.paymentIcons}>
+                            <i className="fa fa-university" aria-hidden="true" />
                           </div>
                         </div>
 
-                        {renderReceiptForm('Bank Deposit')}
+                        {paymentMethod === 'BANK_DEPOSIT' && (
+                          <div className={styles.paymentCollapse}>
+                            <div className={styles.bankNoticeCard}>
+                              <div style={{ fontWeight: 700, color: '#052263', marginBottom: 10 }}>
+                                Bank Account Information:
+                              </div>
+                              <div className={styles.bankRow}>
+                                <span className={styles.bankLabel}>Account Title:</span>
+                                <span className={styles.bankValue}>{storeSettings.bankAccountTitle}</span>
+                              </div>
+                              <div className={styles.bankRow}>
+                                <span className={styles.bankLabel}>Bank:</span>
+                                <span className={styles.bankValue}>{storeSettings.bankName}</span>
+                              </div>
+                              <div className={styles.bankRow}>
+                                <span className={styles.bankLabel}>IBAN / Account #:</span>
+                                <span className={styles.bankValue}>{storeSettings.bankIban}</span>
+                              </div>
+
+                              <p className={styles.bankNoticeText}>
+                                {storeSettings.bankNote}
+                                <br />
+                                WhatsApp: <strong style={{ color: '#052263' }}>{storeSettings.whatsapp}</strong>
+                              </p>
+
+                              <div className={styles.bankActionButtons}>
+                                <button
+                                  type="button"
+                                  onClick={handleCopyBank}
+                                  className={styles.btnSecondarySmall}
+                                >
+                                  <i className="fa fa-clone" aria-hidden="true" />
+                                  {copiedBank ? 'Details Copied!' : 'Copy Bank Details'}
+                                </button>
+                              </div>
+                            </div>
+
+                            {renderReceiptForm('Bank Deposit')}
+                          </div>
+                        )}
                       </div>
                     )}
-                  </div>
-                )}
 
-                {/* 2. Cash on Delivery (COD) */}
-                {storeSettings.codEnabled && (
-                  <div className={styles.paymentItem}>
-                    <div
-                      className={`${styles.paymentHeader} ${paymentMethod === 'COD' ? styles.paymentHeaderSelected : ''}`}
-                      onClick={() => setPaymentMethod('COD')}
-                    >
-                      <div className={styles.paymentLabelWrap}>
-                        <input
-                          type="radio"
-                          id="pay-cod"
-                          name="paymentMethod"
-                          value="COD"
-                          checked={paymentMethod === 'COD'}
-                          onChange={() => setPaymentMethod('COD')}
-                          className={styles.paymentRadio}
-                        />
-                        <label htmlFor="pay-cod" className={styles.paymentLabelText}>
-                          Cash on Delivery (COD)
-                        </label>
-                      </div>
-                      <div className={styles.paymentIcons}>
-                        <i className="fa fa-money" aria-hidden="true" />
-                      </div>
-                    </div>
-
-                    {paymentMethod === 'COD' && (
-                      <div className={styles.paymentCollapse}>
-                        <p style={{ margin: 0 }}>{storeSettings.codNote}</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* 3. JazzCash (Dynamic Admin Credentials + Receipt Form) */}
-                {storeSettings.jazzcashEnabled && (
-                  <div className={styles.paymentItem}>
-                    <div
-                      className={`${styles.paymentHeader} ${paymentMethod === 'JAZZCASH' ? styles.paymentHeaderSelected : ''}`}
-                      onClick={() => setPaymentMethod('JAZZCASH')}
-                    >
-                      <div className={styles.paymentLabelWrap}>
-                        <input
-                          type="radio"
-                          id="pay-jazzcash"
-                          name="paymentMethod"
-                          value="JAZZCASH"
-                          checked={paymentMethod === 'JAZZCASH'}
-                          onChange={() => setPaymentMethod('JAZZCASH')}
-                          className={styles.paymentRadio}
-                        />
-                        <label htmlFor="pay-jazzcash" className={styles.paymentLabelText}>
-                          JazzCash
-                        </label>
-                      </div>
-                      <div className={styles.paymentIcons}>
-                        <i className="fa fa-mobile" style={{ fontSize: 18 }} aria-hidden="true" />
-                      </div>
-                    </div>
-
-                    {paymentMethod === 'JAZZCASH' && (
-                      <div className={styles.paymentCollapse}>
-                        <div className={styles.bankNoticeCard}>
-                          <div style={{ fontWeight: 700, color: '#052263', marginBottom: 10 }}>
-                            JazzCash Account Information:
+                    {/* 2. Cash on Delivery (COD) */}
+                    {storeSettings.codEnabled && (
+                      <div className={styles.paymentItem}>
+                        <div
+                          className={`${styles.paymentHeader} ${paymentMethod === 'COD' ? styles.paymentHeaderSelected : ''}`}
+                          onClick={() => setPaymentMethod('COD')}
+                        >
+                          <div className={styles.paymentLabelWrap}>
+                            <input
+                              type="radio"
+                              id="pay-cod"
+                              name="paymentMethod"
+                              value="COD"
+                              checked={paymentMethod === 'COD'}
+                              onChange={() => setPaymentMethod('COD')}
+                              className={styles.paymentRadio}
+                            />
+                            <label htmlFor="pay-cod" className={styles.paymentLabelText}>
+                              Cash on Delivery (COD)
+                            </label>
                           </div>
-                          <div className={styles.bankRow}>
-                            <span className={styles.bankLabel}>Account Title:</span>
-                            <span className={styles.bankValue}>{storeSettings.jazzcashAccountTitle}</span>
-                          </div>
-                          <div className={styles.bankRow}>
-                            <span className={styles.bankLabel}>JazzCash Number / IBAN:</span>
-                            <span className={styles.bankValue}>{storeSettings.jazzcashAccountNumber}</span>
-                          </div>
-
-                          <p className={styles.bankNoticeText}>
-                            {storeSettings.jazzcashNote}
-                            <br />
-                            WhatsApp: <strong style={{ color: '#052263' }}>{storeSettings.whatsapp}</strong>
-                          </p>
-
-                          <div className={styles.bankActionButtons}>
-                            <button
-                              type="button"
-                              onClick={handleCopyJazzCash}
-                              className={styles.btnSecondarySmall}
-                            >
-                              <i className="fa fa-clone" aria-hidden="true" />
-                              {copiedJazzCash ? 'Details Copied!' : 'Copy JazzCash Details'}
-                            </button>
+                          <div className={styles.paymentIcons}>
+                            <i className="fa fa-money" aria-hidden="true" />
                           </div>
                         </div>
 
-                        {renderReceiptForm('JazzCash')}
+                        {paymentMethod === 'COD' && (
+                          <div className={styles.paymentCollapse}>
+                            <p style={{ margin: 0 }}>{storeSettings.codNote}</p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* 3. JazzCash (Dynamic Admin Credentials + Receipt Form) */}
+                    {storeSettings.jazzcashEnabled && (
+                      <div className={styles.paymentItem}>
+                        <div
+                          className={`${styles.paymentHeader} ${paymentMethod === 'JAZZCASH' ? styles.paymentHeaderSelected : ''}`}
+                          onClick={() => setPaymentMethod('JAZZCASH')}
+                        >
+                          <div className={styles.paymentLabelWrap}>
+                            <input
+                              type="radio"
+                              id="pay-jazzcash"
+                              name="paymentMethod"
+                              value="JAZZCASH"
+                              checked={paymentMethod === 'JAZZCASH'}
+                              onChange={() => setPaymentMethod('JAZZCASH')}
+                              className={styles.paymentRadio}
+                            />
+                            <label htmlFor="pay-jazzcash" className={styles.paymentLabelText}>
+                              JazzCash
+                            </label>
+                          </div>
+                          <div className={styles.paymentIcons}>
+                            <i className="fa fa-mobile" style={{ fontSize: 18 }} aria-hidden="true" />
+                          </div>
+                        </div>
+
+                        {paymentMethod === 'JAZZCASH' && (
+                          <div className={styles.paymentCollapse}>
+                            <div className={styles.bankNoticeCard}>
+                              <div style={{ fontWeight: 700, color: '#052263', marginBottom: 10 }}>
+                                JazzCash Account Information:
+                              </div>
+                              <div className={styles.bankRow}>
+                                <span className={styles.bankLabel}>Account Title:</span>
+                                <span className={styles.bankValue}>{storeSettings.jazzcashAccountTitle}</span>
+                              </div>
+                              <div className={styles.bankRow}>
+                                <span className={styles.bankLabel}>JazzCash Number / IBAN:</span>
+                                <span className={styles.bankValue}>{storeSettings.jazzcashAccountNumber}</span>
+                              </div>
+
+                              <p className={styles.bankNoticeText}>
+                                {storeSettings.jazzcashNote}
+                                <br />
+                                WhatsApp: <strong style={{ color: '#052263' }}>{storeSettings.whatsapp}</strong>
+                              </p>
+
+                              <div className={styles.bankActionButtons}>
+                                <button
+                                  type="button"
+                                  onClick={handleCopyJazzCash}
+                                  className={styles.btnSecondarySmall}
+                                >
+                                  <i className="fa fa-clone" aria-hidden="true" />
+                                  {copiedJazzCash ? 'Details Copied!' : 'Copy JazzCash Details'}
+                                </button>
+                              </div>
+                            </div>
+
+                            {renderReceiptForm('JazzCash')}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
-                )}
-              </div>
                 </div>
 
                 <div className={styles.mobileDrawerFooter}>
@@ -1689,9 +1713,8 @@ export default function CheckoutPage() {
               </div>
 
               <div
-                className={`${styles.mobileAccordionBody} ${
-                  activeMobileDrawer === 'billing' ? styles.mobileDrawerBodyOpen : ''
-                }`}
+                className={`${styles.mobileAccordionBody} ${activeMobileDrawer === 'billing' ? styles.mobileDrawerBodyOpen : ''
+                  }`}
               >
                 <div className={styles.mobileDrawerHeader}>
                   <div className={styles.mobileDrawerHandle} />
@@ -1709,145 +1732,145 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className={styles.mobileDrawerScrollContent}>
-              <div className={styles.billingGroup}>
-                <label
-                  className={`${styles.billingOption} ${billingSame ? styles.billingOptionActive : ''}`}
-                >
-                  <input
-                    type="radio"
-                    name="billingSelector"
-                    checked={billingSame}
-                    onChange={() => setBillingSame(true)}
-                    className={styles.paymentRadio}
-                  />
-                  <span className={styles.paymentLabelText}>Same as shipping address</span>
-                </label>
+                  <div className={styles.billingGroup}>
+                    <label
+                      className={`${styles.billingOption} ${billingSame ? styles.billingOptionActive : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name="billingSelector"
+                        checked={billingSame}
+                        onChange={() => setBillingSame(true)}
+                        className={styles.paymentRadio}
+                      />
+                      <span className={styles.paymentLabelText}>Same as shipping address</span>
+                    </label>
 
-                <label
-                  className={`${styles.billingOption} ${!billingSame ? styles.billingOptionActive : ''}`}
-                >
-                  <input
-                    type="radio"
-                    name="billingSelector"
-                    checked={!billingSame}
-                    onChange={() => setBillingSame(false)}
-                    className={styles.paymentRadio}
-                  />
-                  <span className={styles.paymentLabelText}>Use a different billing address</span>
-                </label>
+                    <label
+                      className={`${styles.billingOption} ${!billingSame ? styles.billingOptionActive : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name="billingSelector"
+                        checked={!billingSame}
+                        onChange={() => setBillingSame(false)}
+                        className={styles.paymentRadio}
+                      />
+                      <span className={styles.paymentLabelText}>Use a different billing address</span>
+                    </label>
 
-                {!billingSame && (
-                  <div className={styles.billingCollapse}>
-                    <div className={styles.fieldGrid}>
-                      <div className={`${styles.field} ${styles.fieldFull}`}>
-                        <label className={styles.inputLabel} htmlFor="billing-country">
-                          Country/Region
-                        </label>
-                        <select
-                          id="billing-country"
-                          name="billingCountryCode"
-                          className={styles.selectField}
-                          defaultValue="PK"
-                        >
-                          <option value="PK">Pakistan</option>
-                        </select>
+                    {!billingSame && (
+                      <div className={styles.billingCollapse}>
+                        <div className={styles.fieldGrid}>
+                          <div className={`${styles.field} ${styles.fieldFull}`}>
+                            <label className={styles.inputLabel} htmlFor="billing-country">
+                              Country/Region
+                            </label>
+                            <select
+                              id="billing-country"
+                              name="billingCountryCode"
+                              className={styles.selectField}
+                              defaultValue="PK"
+                            >
+                              <option value="PK">Pakistan</option>
+                            </select>
+                          </div>
+
+                          <div className={styles.field}>
+                            <label className={styles.inputLabel}>First name</label>
+                            <input
+                              type="text"
+                              className={styles.inputField}
+                              placeholder="First name"
+                              value={billFirstName}
+                              onChange={(e) => setBillFirstName(e.target.value)}
+                            />
+                          </div>
+
+                          <div className={styles.field}>
+                            <label className={styles.inputLabel}>Last name</label>
+                            <input
+                              type="text"
+                              className={styles.inputField}
+                              placeholder="Last name"
+                              value={billLastName}
+                              onChange={(e) => setBillLastName(e.target.value)}
+                            />
+                          </div>
+
+                          <div className={`${styles.field} ${styles.fieldFull}`}>
+                            <label className={styles.inputLabel}>Address</label>
+                            <input
+                              type="text"
+                              className={styles.inputField}
+                              placeholder="Address"
+                              value={billAddress1}
+                              onChange={(e) => setBillAddress1(e.target.value)}
+                            />
+                          </div>
+
+                          <div className={`${styles.field} ${styles.fieldFull}`}>
+                            <label className={styles.inputLabel}>Apartment, suite, etc. (optional)</label>
+                            <input
+                              type="text"
+                              className={styles.inputField}
+                              placeholder="Apartment, suite, etc."
+                              value={billAddress2}
+                              onChange={(e) => setBillAddress2(e.target.value)}
+                            />
+                          </div>
+
+                          <div className={styles.field}>
+                            <label className={styles.inputLabel}>City</label>
+                            <input
+                              type="text"
+                              className={styles.inputField}
+                              placeholder="City"
+                              value={billCity}
+                              onChange={(e) => setBillCity(e.target.value)}
+                            />
+                          </div>
+
+                          <div className={styles.field}>
+                            <label className={styles.inputLabel}>Postal code (optional)</label>
+                            <input
+                              type="text"
+                              className={styles.inputField}
+                              placeholder="Postal code"
+                              value={billPostalCode}
+                              onChange={(e) => setBillPostalCode(e.target.value)}
+                            />
+                          </div>
+
+                          <div className={`${styles.field} ${styles.fieldFull}`}>
+                            <label className={styles.inputLabel}>Province</label>
+                            <select
+                              className={styles.selectField}
+                              value={billProvince}
+                              onChange={(e) => setBillProvince(e.target.value)}
+                            >
+                              {PAKISTAN_PROVINCES.map((prov) => (
+                                <option key={prov} value={prov}>
+                                  {prov}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className={`${styles.field} ${styles.fieldFull}`}>
+                            <label className={styles.inputLabel}>Phone (optional)</label>
+                            <input
+                              type="tel"
+                              className={styles.inputField}
+                              placeholder="Phone"
+                              value={billPhone}
+                              onChange={(e) => setBillPhone(e.target.value)}
+                            />
+                          </div>
+                        </div>
                       </div>
-
-                      <div className={styles.field}>
-                        <label className={styles.inputLabel}>First name</label>
-                        <input
-                          type="text"
-                          className={styles.inputField}
-                          placeholder="First name"
-                          value={billFirstName}
-                          onChange={(e) => setBillFirstName(e.target.value)}
-                        />
-                      </div>
-
-                      <div className={styles.field}>
-                        <label className={styles.inputLabel}>Last name</label>
-                        <input
-                          type="text"
-                          className={styles.inputField}
-                          placeholder="Last name"
-                          value={billLastName}
-                          onChange={(e) => setBillLastName(e.target.value)}
-                        />
-                      </div>
-
-                      <div className={`${styles.field} ${styles.fieldFull}`}>
-                        <label className={styles.inputLabel}>Address</label>
-                        <input
-                          type="text"
-                          className={styles.inputField}
-                          placeholder="Address"
-                          value={billAddress1}
-                          onChange={(e) => setBillAddress1(e.target.value)}
-                        />
-                      </div>
-
-                      <div className={`${styles.field} ${styles.fieldFull}`}>
-                        <label className={styles.inputLabel}>Apartment, suite, etc. (optional)</label>
-                        <input
-                          type="text"
-                          className={styles.inputField}
-                          placeholder="Apartment, suite, etc."
-                          value={billAddress2}
-                          onChange={(e) => setBillAddress2(e.target.value)}
-                        />
-                      </div>
-
-                      <div className={styles.field}>
-                        <label className={styles.inputLabel}>City</label>
-                        <input
-                          type="text"
-                          className={styles.inputField}
-                          placeholder="City"
-                          value={billCity}
-                          onChange={(e) => setBillCity(e.target.value)}
-                        />
-                      </div>
-
-                      <div className={styles.field}>
-                        <label className={styles.inputLabel}>Postal code (optional)</label>
-                        <input
-                          type="text"
-                          className={styles.inputField}
-                          placeholder="Postal code"
-                          value={billPostalCode}
-                          onChange={(e) => setBillPostalCode(e.target.value)}
-                        />
-                      </div>
-
-                      <div className={`${styles.field} ${styles.fieldFull}`}>
-                        <label className={styles.inputLabel}>Province</label>
-                        <select
-                          className={styles.selectField}
-                          value={billProvince}
-                          onChange={(e) => setBillProvince(e.target.value)}
-                        >
-                          {PAKISTAN_PROVINCES.map((prov) => (
-                            <option key={prov} value={prov}>
-                              {prov}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className={`${styles.field} ${styles.fieldFull}`}>
-                        <label className={styles.inputLabel}>Phone (optional)</label>
-                        <input
-                          type="tel"
-                          className={styles.inputField}
-                          placeholder="Phone"
-                          value={billPhone}
-                          onChange={(e) => setBillPhone(e.target.value)}
-                        />
-                      </div>
-                    </div>
+                    )}
                   </div>
-                )}
-              </div>
                 </div>
 
                 <div className={styles.mobileDrawerFooter}>
