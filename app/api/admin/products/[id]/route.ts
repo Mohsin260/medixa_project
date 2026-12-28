@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { requireAdmin, requireStaff } from '@/lib/auth/require-admin';
+import { CACHE_TAGS } from '@/lib/server/public-cache';
 import { db } from '@/lib/db';
 import { normalizeProductColors } from '@/lib/product-colors';
 import { ProductStatus } from '@/generated/prisma/client';
@@ -254,6 +256,7 @@ export async function PUT(
       });
     }
 
+    revalidateTag(CACHE_TAGS.products, 'max');
     return NextResponse.json({ success: true, product: updated });
   } catch (err) {
     console.error('Update product error:', err);
@@ -282,6 +285,7 @@ export async function DELETE(
       db.product.delete({ where: { id } }),
     ]);
 
+    revalidateTag(CACHE_TAGS.products, 'max');
     return NextResponse.json({ success: true, message: 'Product deleted' });
   } catch (err) {
     console.error('Delete product error:', err);

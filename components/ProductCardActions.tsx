@@ -1,9 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import React, { useState } from 'react';
 import { useWishlist } from '@/lib/wishlist';
 import { useCartStore } from '@/lib/cart';
-import { useUiStore } from '@/lib/store/ui';
 
 interface ProductCardActionsProps {
   slug: string;
@@ -20,7 +20,6 @@ export default function ProductCardActions({
 }: ProductCardActionsProps) {
   const { isWishlisted, toggleWishlist } = useWishlist();
   const addItem = useCartStore((state) => state.addItem);
-  const openQuickView = useUiStore((state) => state.openQuickView);
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const favorited = isWishlisted(slug);
@@ -64,12 +63,6 @@ export default function ProductCardActions({
     showToast('Added to Cart! 🛍️');
   };
 
-  const handlePreviewClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    openQuickView(slug);
-  };
-
   return (
     <>
       <ul className="clearfix">
@@ -102,19 +95,16 @@ export default function ProductCardActions({
           </a>
         </li>
         {' '}
-        {/* Quick View Button */}
+        {/* Product Detail Link */}
         <li>
-          <a
-            href="#"
-            onClick={handlePreviewClick}
-            data-toggle="modal"
-            data-target="#myModal"
-            title="Quick View Product"
-            aria-label="Quick View"
+          <Link
+            href={`/products/${slug}`}
+            title="View Product Details"
+            aria-label="View Product Details"
             style={{ transition: 'all 0.2s' }}
           >
             <i className="fa fa-eye"></i>
-          </a>
+          </Link>
         </li>
       </ul>
 

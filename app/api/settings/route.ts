@@ -1,13 +1,9 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { getCachedPublicSettings } from '@/lib/server/public-cache';
 
 export async function GET() {
   try {
-    const settingsRows = await db.storeSetting.findMany();
-    const map: Record<string, unknown> = {};
-    for (const row of settingsRows) {
-      map[row.key] = row.value;
-    }
+    const map = await getCachedPublicSettings();
 
     const settings = {
       storeName: 'Medixa Pakistan',
@@ -41,7 +37,7 @@ export async function GET() {
       { settings },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
         },
       }
     );

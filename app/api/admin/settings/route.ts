@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { db } from '@/lib/db';
+import { CACHE_TAGS } from '@/lib/server/public-cache';
 
 export async function GET() {
   const authCheck = await requireAdmin();
@@ -72,6 +74,7 @@ export async function POST(request: NextRequest) {
     );
 
     await Promise.all(upserts);
+    revalidateTag(CACHE_TAGS.settings, 'max');
 
     return NextResponse.json({ success: true, message: 'Settings saved' });
   } catch (err) {

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { requireStaff } from '@/lib/auth/require-admin';
+import { CACHE_TAGS } from '@/lib/server/public-cache';
 import { db } from '@/lib/db';
 import { ProductStatus } from '@/generated/prisma/client';
 import { getStorageImageUrl } from '@/lib/server/storage-images';
@@ -146,6 +148,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    revalidateTag(CACHE_TAGS.blogs, 'max');
     return NextResponse.json({ success: true, post }, { status: 201 });
   } catch (err: unknown) {
     console.error('Create blog post error:', err);

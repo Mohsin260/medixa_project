@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { requireAdmin, requireStaff } from '@/lib/auth/require-admin';
+import { CACHE_TAGS } from '@/lib/server/public-cache';
 import { db } from '@/lib/db';
 import { ProductStatus } from '@/generated/prisma/client';
 
@@ -62,6 +64,7 @@ export async function PUT(
       include: { author: true },
     });
 
+    revalidateTag(CACHE_TAGS.blogs, 'max');
     return NextResponse.json({ success: true, post: updated });
   } catch (err) {
     console.error('Update blog post error:', err);
@@ -82,6 +85,7 @@ export async function DELETE(
 
   try {
     await db.post.delete({ where: { id } });
+    revalidateTag(CACHE_TAGS.blogs, 'max');
     return NextResponse.json({ success: true, message: 'Post deleted' });
   } catch (err) {
     console.error('Delete blog post error:', err);
