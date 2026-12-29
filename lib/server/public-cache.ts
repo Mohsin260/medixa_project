@@ -84,10 +84,19 @@ export const getCachedPublicProducts = unstable_cache(
     return dbProducts.map((p) => {
       const imageList = p.images.length > 0 ? p.images.map((img) => img.url) : p.image ? [p.image] : [];
       const featuredImage = p.image || imageList[0] || '';
-      const finalImages = imageList.includes(featuredImage)
-        ? [featuredImage, ...imageList.filter((url) => url !== featuredImage)]
-        : [featuredImage, ...imageList].filter(Boolean);
+      const finalImages = (
+        imageList.includes(featuredImage)
+          ? [featuredImage, ...imageList.filter((url) => url !== featuredImage)]
+          : [featuredImage, ...imageList].filter(Boolean)
+      ).slice(0, 2);
       const colorImages = buildColorImages(p.colors, undefined, imageList);
+      const compactColorImages = colorImages
+        ? Object.fromEntries(
+            Object.entries(colorImages)
+              .filter(([, urls]) => urls.length > 0)
+              .map(([color, urls]) => [color, [getStorageImageUrl(urls[0])]]),
+          )
+        : undefined;
 
       return {
         slug: p.slug,
@@ -110,14 +119,7 @@ export const getCachedPublicProducts = unstable_cache(
         images: (finalImages.length > 0 ? finalImages : [featuredImage].filter(Boolean)).map(
           getStorageImageUrl,
         ),
-        colorImages: colorImages
-          ? Object.fromEntries(
-              Object.entries(colorImages).map(([color, urls]) => [
-                color,
-                urls.map(getStorageImageUrl),
-              ]),
-            )
-          : undefined,
+        colorImages: compactColorImages,
         colors: p.colors.map((c) => ({ name: c.name, value: c.hex })),
         sizes: p.sizes.map((s) => s.name),
         description: p.description || '',
