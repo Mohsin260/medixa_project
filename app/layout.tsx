@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { GoogleTagManager } from '@next/third-parties/google';
+import { GtmClickTracker } from '@/components/GtmClickTracker';
 import Providers from './providers';
+
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || 'GTM-MSFPSGKZ';
 
 export const metadata: Metadata = {
   title: {
@@ -33,6 +37,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
+      <GoogleTagManager gtmId={GTM_ID} />
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -41,6 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="shortcut icon" href="/favicon.ico" />
       </head>
       <body data-spy="scroll" data-target="#scroll-menu" data-offset="100">
+        <GtmClickTracker />
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -5,6 +5,13 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Upload, CheckCircle2, FileText, Trash2, Pencil, X } from 'lucide-react';
 import { useCart } from '@/lib/cart';
+import {
+  trackBeginCheckout,
+  trackPaymentStep,
+  trackPurchase,
+  trackShippingStep,
+  type CheckoutItem,
+} from '@/lib/gtm-checkout';
 import styles from './checkout.module.css';
 
 interface StorePaymentSettings {
@@ -466,6 +473,24 @@ export default function CheckoutPage() {
     }
   }, [authChecked, settingsChecked, storeSettings.requireLoginForCheckout, isLoggedIn, placed]);
 
+  // Track begin_checkout once when checkout loads with items (Strict Mode safe)
+  const beginCheckoutFiredRef = useRef(false);
+  useEffect(() => {
+    if (beginCheckoutFiredRef.current || placed || items.length === 0) return;
+    if (!settingsChecked || !authChecked) return;
+    if (storeSettings.requireLoginForCheckout && !isLoggedIn) return;
+
+    beginCheckoutFiredRef.current = true;
+    const gtmItems: CheckoutItem[] = items.map((it) => ({
+      item_id: it.slug,
+      item_name: it.title,
+      item_variant: `${it.color} / ${it.size}`,
+      price: it.price,
+      quantity: it.quantity,
+    }));
+    trackBeginCheckout('PKR', total, gtmItems);
+  }, [items, total, placed, settingsChecked, authChecked, storeSettings.requireLoginForCheckout, isLoggedIn]);
+
   useEffect(() => {
     if (!activeMobileDrawer) return;
     const prevOverflow = document.body.style.overflow;
@@ -557,6 +582,23 @@ export default function CheckoutPage() {
         }
       }
 
+      const gtmItems: CheckoutItem[] = items.map((it) => ({
+        item_id: it.slug,
+        item_name: it.title,
+        item_variant: `${it.color} / ${it.size}`,
+        price: it.price,
+        quantity: it.quantity,
+      }));
+      const shippingTier = deliveryFee === 0 ? 'Free Shipping' : 'Standard Nationwide Delivery';
+      const paymentType =
+        paymentMethod === 'BANK_DEPOSIT'
+          ? 'Bank Deposit'
+          : paymentMethod === 'JAZZCASH'
+            ? 'JazzCash'
+            : 'COD';
+      trackShippingStep('PKR', total, shippingTier, gtmItems);
+      trackPaymentStep('PKR', total, paymentType, gtmItems);
+
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -594,6 +636,8 @@ export default function CheckoutPage() {
       if (!res.ok) {
         throw new Error(data.error || 'Failed to complete order. Please try again.');
       }
+
+      trackPurchase(String(data.orderNumber), 'PKR', total, deliveryFee, gtmItems);
 
       setOrderNumber(data.orderNumber);
       setPlacedTotal(total);
