@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
     );
 
     await Promise.all(upserts);
-    revalidateTag(CACHE_TAGS.settings, 'max');
+    revalidateTag(CACHE_TAGS.settings, { expire: 0 });
 
     return NextResponse.json({ success: true, message: 'Settings saved' });
   } catch (err) {

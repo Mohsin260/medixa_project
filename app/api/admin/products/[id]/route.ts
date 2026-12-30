@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidateTag } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { requireAdmin, requireStaff } from '@/lib/auth/require-admin';
 import { CACHE_TAGS } from '@/lib/server/public-cache';
 import { db } from '@/lib/db';
@@ -256,7 +256,10 @@ export async function PUT(
       });
     }
 
-    revalidateTag(CACHE_TAGS.products, 'max');
+    revalidateTag(CACHE_TAGS.products, { expire: 0 });
+    revalidatePath('/');
+    revalidatePath('/shop');
+    revalidatePath(`/products/${updated.slug}`);
     return NextResponse.json({ success: true, product: updated });
   } catch (err) {
     console.error('Update product error:', err);
@@ -276,6 +279,8 @@ export async function DELETE(
   const { id } = await params;
 
   try {
+    const deleted = await db.product.findUnique({ where: { id }, select: { slug: true } });
+
     // Delete variants, colors, sizes, images cascade or explicitly
     await db.$transaction([
       db.productVariant.deleteMany({ where: { productId: id } }),
@@ -285,7 +290,12 @@ export async function DELETE(
       db.product.delete({ where: { id } }),
     ]);
 
-    revalidateTag(CACHE_TAGS.products, 'max');
+    revalidateTag(CACHE_TAGS.products, { expire: 0 });
+    revalidatePath('/');
+    revalidatePath('/shop');
+    if (deleted?.slug) {
+      revalidatePath(`/products/${deleted.slug}`);
+    }
     return NextResponse.json({ success: true, message: 'Product deleted' });
   } catch (err) {
     console.error('Delete product error:', err);

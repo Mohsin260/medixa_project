@@ -6,7 +6,7 @@ export async function GET() {
     const posts = await getCachedPublicBlogs();
     return NextResponse.json(posts, {
       headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        'Cache-Control': 'private, no-cache, must-revalidate',
       },
     });
   } catch (err) {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidateTag } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { requireStaff } from '@/lib/auth/require-admin';
 import { CACHE_TAGS } from '@/lib/server/public-cache';
 import { db } from '@/lib/db';
@@ -257,7 +257,10 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    revalidateTag(CACHE_TAGS.products, 'max');
+    revalidateTag(CACHE_TAGS.products, { expire: 0 });
+    revalidatePath('/');
+    revalidatePath('/shop');
+    revalidatePath(`/products/${product.slug}`);
     return NextResponse.json({ success: true, product }, { status: 201 });
   } catch (err: unknown) {
     console.error('Create product error:', err);

@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    revalidateTag(CACHE_TAGS.blogs, 'max');
+    revalidateTag(CACHE_TAGS.blogs, { expire: 0 });
     return NextResponse.json({ success: true, post }, { status: 201 });
   } catch (err: unknown) {
     console.error('Create blog post error:', err);

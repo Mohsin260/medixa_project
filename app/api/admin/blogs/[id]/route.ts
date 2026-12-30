@@ -64,7 +64,7 @@ export async function PUT(
       include: { author: true },
     });
 
-    revalidateTag(CACHE_TAGS.blogs, 'max');
+    revalidateTag(CACHE_TAGS.blogs, { expire: 0 });
     return NextResponse.json({ success: true, post: updated });
   } catch (err) {
     console.error('Update blog post error:', err);
@@ -85,7 +85,7 @@ export async function DELETE(
 
   try {
     await db.post.delete({ where: { id } });
-    revalidateTag(CACHE_TAGS.blogs, 'max');
+    revalidateTag(CACHE_TAGS.blogs, { expire: 0 });
     return NextResponse.json({ success: true, message: 'Post deleted' });
   } catch (err) {
     console.error('Delete blog post error:', err);
