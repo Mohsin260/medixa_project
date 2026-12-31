@@ -29,7 +29,7 @@ export default function TopBanner() {
                   </div>
                   <div className="stb-content">
                     <h4 className="stb-title2">{product.collection}</h4>
-                    <h2 className="stb-title">{product.title}</h2>
+                    <h2 className="">{product.title}</h2>
                     <p className="stb-text">{product.subtitle}</p>
                   </div>
                 </div>
