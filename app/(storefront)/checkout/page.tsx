@@ -28,6 +28,9 @@ interface StorePaymentSettings {
   bankIban: string;
   bankNote: string;
   requireLoginForCheckout: boolean;
+  standardDeliveryFee: number;
+  freeShippingThreshold: number;
+  estimatedDeliveryDays: string;
 }
 
 const DEFAULT_STORE_SETTINGS: StorePaymentSettings = {
@@ -46,6 +49,9 @@ const DEFAULT_STORE_SETTINGS: StorePaymentSettings = {
   bankNote:
     'After making the payment, kindly upload your receipt screenshot below and send the payment slip on WhatsApp.',
   requireLoginForCheckout: false,
+  standardDeliveryFee: 250,
+  freeShippingThreshold: 10000,
+  estimatedDeliveryDays: '3-5 Working Days',
 };
 
 const PAKISTAN_PROVINCES = [
@@ -91,12 +97,16 @@ function submitHiddenForm(action: string, fields: Record<string, string>) {
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
-  const deliveryFee = subtotal >= 10000 || subtotal === 0 ? 0 : 250;
-  const total = subtotal + deliveryFee;
 
   // Payment states: 'BANK_DEPOSIT' (default on medixa.pk) | 'COD' | 'JAZZCASH'
   const [paymentMethod, setPaymentMethod] = useState<'BANK_DEPOSIT' | 'COD' | 'JAZZCASH'>('BANK_DEPOSIT');
   const [storeSettings, setStoreSettings] = useState<StorePaymentSettings>(DEFAULT_STORE_SETTINGS);
+
+  const standardDeliveryFee = storeSettings.standardDeliveryFee;
+  const freeShippingThreshold = storeSettings.freeShippingThreshold;
+  const qualifiesForFreeShipping = freeShippingThreshold > 0 && subtotal >= freeShippingThreshold;
+  const deliveryFee = subtotal === 0 || qualifiesForFreeShipping ? 0 : standardDeliveryFee;
+  const total = subtotal + deliveryFee;
 
   // JazzCash readiness + gateway hand-off state
   const [jazzcashAvailability, setJazzcashAvailability] = useState<JazzCashAvailability | null>(null);
@@ -251,6 +261,13 @@ export default function CheckoutPage() {
           bankIban: String(s.bankIban || DEFAULT_STORE_SETTINGS.bankIban),
           bankNote: String(s.bankNote || DEFAULT_STORE_SETTINGS.bankNote),
           requireLoginForCheckout: Boolean(s.requireLoginForCheckout),
+          standardDeliveryFee: Number.isFinite(Number(s.standardDeliveryFee))
+            ? Number(s.standardDeliveryFee)
+            : DEFAULT_STORE_SETTINGS.standardDeliveryFee,
+          freeShippingThreshold: Number.isFinite(Number(s.freeShippingThreshold))
+            ? Number(s.freeShippingThreshold)
+            : DEFAULT_STORE_SETTINGS.freeShippingThreshold,
+          estimatedDeliveryDays: String(s.estimatedDeliveryDays || DEFAULT_STORE_SETTINGS.estimatedDeliveryDays),
         };
         setStoreSettings(next);
 
@@ -1469,13 +1486,22 @@ export default function CheckoutPage() {
                           <input type="radio" checked readOnly className={styles.paymentRadio} />
                           <div>
                             <div className={styles.shippingTitle}>
-                              {deliveryFee === 0 ? 'Free Shipping' : 'Standard Nationwide Delivery'}
+                              {qualifiesForFreeShipping || standardDeliveryFee === 0
+                                ? 'Free Shipping'
+                                : 'Standard Nationwide Delivery'}
                             </div>
-                            <div className={styles.shippingSub}>Dispatched via TCS / PostEx (3-5 business days)</div>
+                            <div className={styles.shippingSub}>
+                              Dispatched via TCS / PostEx ({storeSettings.estimatedDeliveryDays})
+                              {standardDeliveryFee > 0 && freeShippingThreshold > 0 && !qualifiesForFreeShipping
+                                ? ` · Free over Rs ${freeShippingThreshold.toLocaleString('en-PK')}`
+                                : ''}
+                            </div>
                           </div>
                         </div>
                         <span className={styles.shippingPrice}>
-                          {deliveryFee === 0 ? 'Free' : `Rs ${deliveryFee.toLocaleString('en-PK')}`}
+                          {qualifiesForFreeShipping || standardDeliveryFee === 0
+                            ? 'Free'
+                            : `Rs ${standardDeliveryFee.toLocaleString('en-PK')}`}
                         </span>
                       </div>
                     </div>

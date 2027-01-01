@@ -5,6 +5,7 @@ import { PaymentMethod } from '@/generated/prisma/client';
 import { getJazzCashStatus } from '@/lib/payments/jazzcash';
 import { isJazzCashEnabled } from '@/lib/payments/jazzcash-settings';
 import { createOrderPaymentToken, canIssuePaymentTokens } from '@/lib/payments/payment-token';
+import { getCachedPublicSettings } from '@/lib/server/public-cache';
 import { sendAdminOrderNotificationEmail } from '@/lib/email';
 
 export async function POST(request: NextRequest) {
@@ -184,7 +185,15 @@ export async function POST(request: NextRequest) {
       };
     });
 
-    const shippingFee = subtotal >= 10000 ? 0 : 250;
+    const settingsMap = await getCachedPublicSettings().catch(() => ({} as Record<string, unknown>));
+    const standardDeliveryFee = Number.isFinite(Number(settingsMap.standardDeliveryFee))
+      ? Number(settingsMap.standardDeliveryFee)
+      : 250;
+    const freeShippingThreshold = Number.isFinite(Number(settingsMap.freeShippingThreshold))
+      ? Number(settingsMap.freeShippingThreshold)
+      : 10000;
+    const shippingFee =
+      freeShippingThreshold > 0 && subtotal >= freeShippingThreshold ? 0 : standardDeliveryFee;
     const total = subtotal + shippingFee;
 
     const shipAddr = (shippingAddress as Record<string, string>) || {};

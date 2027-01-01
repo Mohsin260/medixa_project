@@ -10,6 +10,7 @@ import { ProductSelectionProvider } from '@/components/ProductSelection';
 import { ProductViewTracker } from '@/components/ProductViewTracker';
 import { formatPrice, getProductBySlug, getProductSlugs } from '@/lib/products';
 import { getStorefrontProduct, getStorefrontRelatedProducts } from '@/lib/server/products';
+import { getCachedPublicSettings } from '@/lib/server/public-cache';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -73,7 +74,20 @@ export default async function ProductPage({ params }: PageProps) {
     notFound();
   }
 
-  const related = await getStorefrontRelatedProducts(product);
+  const [related, settingsMap] = await Promise.all([
+    getStorefrontRelatedProducts(product),
+    getCachedPublicSettings().catch(() => ({} as Record<string, unknown>)),
+  ]);
+  const standardDeliveryFee = Number.isFinite(Number(settingsMap.standardDeliveryFee))
+    ? Number(settingsMap.standardDeliveryFee)
+    : 250;
+  const freeShippingThreshold = Number.isFinite(Number(settingsMap.freeShippingThreshold))
+    ? Number(settingsMap.freeShippingThreshold)
+    : 10000;
+  const estimatedDeliveryDays =
+    typeof settingsMap.estimatedDeliveryDays === 'string' && settingsMap.estimatedDeliveryDays.trim()
+      ? settingsMap.estimatedDeliveryDays.trim()
+      : '3-5 Working Days';
   const discount = Math.round(((product.compareAt - product.price) / product.compareAt) * 100);
 
   return (
@@ -134,7 +148,10 @@ export default async function ProductPage({ params }: PageProps) {
 
                 <div className={styles.trustRow}>
                   <span>
-                    <i className="fa fa-truck" aria-hidden="true" /> Free delivery
+                    <i className="fa fa-truck" aria-hidden="true" />{' '}
+                    {standardDeliveryFee > 0
+                      ? `Rs ${standardDeliveryFee.toLocaleString('en-PK')} delivery`
+                      : 'Free delivery'}
                   </span>
                   <span>
                     <i className="fa fa-refresh" aria-hidden="true" /> 7-day returns
@@ -167,7 +184,15 @@ export default async function ProductPage({ params }: PageProps) {
                   <details className={styles.detail}>
                     <summary>Shipping &amp; returns</summary>
                     <div className={styles.detailBody}>
-                      <p>{product.shipping}</p>
+                      <p>
+                        {standardDeliveryFee > 0
+                          ? `Standard delivery fee: Rs ${standardDeliveryFee.toLocaleString('en-PK')} nationwide.${
+                              freeShippingThreshold > 0
+                                ? ` Free delivery on orders above Rs ${freeShippingThreshold.toLocaleString('en-PK')}.`
+                                : ''
+                            } Estimated delivery: ${estimatedDeliveryDays}. Easy 7-day returns & size exchanges.`
+                          : `Free delivery nationwide. Estimated delivery: ${estimatedDeliveryDays}. Easy 7-day returns & size exchanges.`}
+                      </p>
                     </div>
                   </details>
                 </div>

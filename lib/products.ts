@@ -126,7 +126,7 @@ export const products: Product[] = [
     care:
       'Machine wash cold with like colors. Do not bleach. Tumble dry low. Do not iron directly on print or embroidery.',
     shipping:
-      'Free shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
+      'Shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
   },
   {
     slug: 'muse-v-neck-female-medical-scrubs-pakistan',
@@ -158,7 +158,7 @@ export const products: Product[] = [
     care:
       'Machine wash cold with like colors. Do not bleach. Tumble dry low. Do not iron directly on print or embroidery.',
     shipping:
-      'Free shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
+      'Shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
   },
   {
     slug: 'forte-v-neck-male-medical-scrubs-pakistan',
@@ -189,7 +189,7 @@ export const products: Product[] = [
     care:
       'Machine wash cold with like colors. Do not bleach. Tumble dry low. Do not iron directly on print or embroidery.',
     shipping:
-      'Free shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
+      'Shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
   },
   {
     slug: 'rebel-collar-neck-female-medical-scrubs-pakistan',
@@ -220,7 +220,7 @@ export const products: Product[] = [
     care:
       'Machine wash cold with like colors. Do not bleach. Tumble dry low. Do not iron directly on print or embroidery.',
     shipping:
-      'Free shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
+      'Shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
   },
   {
     slug: 'rolls-dress-ck-2845',
@@ -251,7 +251,7 @@ export const products: Product[] = [
     care:
       'Machine wash cold with like colours. Do not bleach. Tumble dry low. Warm iron on reverse if needed.',
     shipping:
-      'Free shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
+      'Shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
   },
   {
     slug: 'reine-dress-cj-2145',
@@ -282,7 +282,7 @@ export const products: Product[] = [
     care:
       'Machine wash cold with like colours. Do not bleach. Tumble dry low. Do not iron directly on print or embroidery.',
     shipping:
-      'Free shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
+      'Shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
   },
   {
     slug: 'rififi-dress-cy-78795',
@@ -313,7 +313,7 @@ export const products: Product[] = [
     care:
       'Machine wash cold with like colours. Do not bleach. Tumble dry low. Warm iron on reverse if needed.',
     shipping:
-      'Free shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
+      'Shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
   },
   {
     slug: 'rolls-dress-ck',
@@ -344,7 +344,7 @@ export const products: Product[] = [
     care:
       'Machine wash cold with like colours. Do not bleach. Tumble dry low. Do not iron directly on print or embroidery.',
     shipping:
-      'Free shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
+      'Shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
   },
   {
     slug: 'untice-dress-ck',
@@ -375,7 +375,7 @@ export const products: Product[] = [
     care:
       'Machine wash cold with like colours. Do not bleach. Tumble dry low. Warm iron on reverse if needed.',
     shipping:
-      'Free shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
+      'Shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
   },
   {
     slug: 'sports-dress',
@@ -406,7 +406,7 @@ export const products: Product[] = [
     care:
       'Machine wash cold with like colours. Do not bleach. Tumble dry low. Do not iron directly on print or embroidery.',
     shipping:
-      'Free shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
+      'Shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
   },
   {
     slug: 'dollice-dress-ck',
@@ -437,7 +437,7 @@ export const products: Product[] = [
     care:
       'Machine wash cold with like colours. Do not bleach. Tumble dry low. Warm iron on reverse if needed.',
     shipping:
-      'Free shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
+      'Shipping nationwide. Delivery in 3-5 business days. Returns accepted within 7 days of delivery in original condition.',
   },
 ];
 
