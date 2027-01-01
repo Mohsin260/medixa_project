@@ -104,6 +104,29 @@ export default function TrackOrderPage() {
     return currentIdx >= stepIndex;
   };
 
+  const getStatusBadgeStyle = (status: string) => {
+    const normalized = status.toUpperCase();
+    if (normalized === 'CANCELLED' || normalized === 'REFUNDED') {
+      return {
+        background: '#fee2e2',
+        color: '#b91c1c',
+        border: '1px solid #fecaca',
+      };
+    }
+    if (normalized === 'SHIPPED' || normalized === 'DISPATCHED' || normalized === 'DELIVERED') {
+      return {
+        background: '#dcfce7',
+        color: '#15803d',
+        border: '1px solid #bbf7d0',
+      };
+    }
+    return {
+      background: '#e9ecf4',
+      color: '#052263',
+      border: '1px solid #d5dbe8',
+    };
+  };
+
   return (
     <>
       <Header />
@@ -343,8 +366,7 @@ export default function TrackOrderPage() {
                           borderRadius: 20,
                           fontSize: 12,
                           fontWeight: 700,
-                          background: order.status === 'DELIVERED' ? '#eceef6' : '#e9ecf4',
-                          color: order.status === 'DELIVERED' ? '#1c7d42' : '#052263',
+                          ...getStatusBadgeStyle(order.status),
                         }}
                       >
                         ● {order.status}
