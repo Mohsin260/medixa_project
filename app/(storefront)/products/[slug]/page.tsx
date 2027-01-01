@@ -7,6 +7,7 @@ import { ProductBundleSection } from '@/components/ProductBundleSection';
 import ProductGallery from '@/components/ProductGallery';
 import ProductPurchasePanel from '@/components/ProductPurchasePanel';
 import { ProductSelectionProvider } from '@/components/ProductSelection';
+import { ProductViewTracker } from '@/components/ProductViewTracker';
 import { formatPrice, getProductBySlug, getProductSlugs } from '@/lib/products';
 import { getStorefrontProduct, getStorefrontRelatedProducts } from '@/lib/server/products';
 import type { Metadata } from 'next';
@@ -79,6 +80,12 @@ export default async function ProductPage({ params }: PageProps) {
     <>
       <LegacyScripts />
       <Header />
+      <ProductViewTracker
+        slug={product.slug}
+        title={product.title}
+        price={product.price}
+        currency="PKR"
+      />
 
       <main className={styles.page}>
         <div className="container">

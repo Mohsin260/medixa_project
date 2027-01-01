@@ -2,6 +2,7 @@
 
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { trackAddToCart } from '@/lib/gtm-checkout';
 
 export interface CartItem {
   id: string;
@@ -115,6 +116,19 @@ export const useCartStore = create<CartState>()(
           }
           return { items: [...state.items, cleanItem] };
         });
+
+        if (typeof window !== 'undefined') {
+          const variant = [cleanItem.color, cleanItem.size].filter(Boolean).join(' / ');
+          trackAddToCart('PKR', cleanItem.price * cleanItem.quantity, [
+            {
+              item_id: cleanItem.slug,
+              item_name: cleanItem.title,
+              ...(variant ? { item_variant: variant } : {}),
+              price: cleanItem.price,
+              quantity: cleanItem.quantity,
+            },
+          ]);
+        }
       },
 
       removeItem: (id) => {
