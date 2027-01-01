@@ -890,6 +890,7 @@ export default function CheckoutPage() {
                 alt="Medixa Pakistan"
                 className={styles.logoImg}
               />
+              <span className={styles.logoText}>Medixa Checkout</span>
             </Link>
           </div>
         </header>
@@ -955,6 +956,7 @@ export default function CheckoutPage() {
               alt="Medixa Pakistan"
               className={styles.logoImg}
             />
+            <span className={styles.logoText}>Medixa Checkout</span>
           </Link>
 
           <Link href="/cart" className={styles.cartLink} title="Shopping Cart">
