@@ -149,9 +149,11 @@ export default async function ProductPage({ params }: PageProps) {
                 <div className={styles.trustRow}>
                   <span>
                     <i className="fa fa-truck" aria-hidden="true" />{' '}
-                    {standardDeliveryFee > 0
-                      ? `Rs ${standardDeliveryFee.toLocaleString('en-PK')} delivery`
-                      : 'Free delivery'}
+                    {standardDeliveryFee === 0
+                      ? 'Free delivery'
+                      : freeShippingThreshold > 0
+                        ? `Free delivery over Rs ${freeShippingThreshold.toLocaleString('en-PK')}`
+                        : `Rs ${standardDeliveryFee.toLocaleString('en-PK')} delivery`}
                   </span>
                   <span>
                     <i className="fa fa-refresh" aria-hidden="true" /> 7-day returns
@@ -186,12 +188,12 @@ export default async function ProductPage({ params }: PageProps) {
                     <div className={styles.detailBody}>
                       <p>
                         {standardDeliveryFee > 0
-                          ? `Standard delivery fee: Rs ${standardDeliveryFee.toLocaleString('en-PK')} nationwide.${
+                          ? `Rs ${standardDeliveryFee.toLocaleString('en-PK')} delivery nationwide${
                               freeShippingThreshold > 0
-                                ? ` Free delivery on orders above Rs ${freeShippingThreshold.toLocaleString('en-PK')}.`
+                                ? `, free on orders over Rs ${freeShippingThreshold.toLocaleString('en-PK')}`
                                 : ''
-                            } Estimated delivery: ${estimatedDeliveryDays}. Easy 7-day returns & size exchanges.`
-                          : `Free delivery nationwide. Estimated delivery: ${estimatedDeliveryDays}. Easy 7-day returns & size exchanges.`}
+                            }. Delivery in ${estimatedDeliveryDays}. Returns accepted within 7 days of delivery in original condition.`
+                          : `Free delivery nationwide. Delivery in ${estimatedDeliveryDays}. Returns accepted within 7 days of delivery in original condition.`}
                       </p>
                     </div>
                   </details>

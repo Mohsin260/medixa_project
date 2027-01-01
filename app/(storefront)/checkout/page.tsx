@@ -1492,10 +1492,19 @@ export default function CheckoutPage() {
                             </div>
                             <div className={styles.shippingSub}>
                               Dispatched via TCS / PostEx ({storeSettings.estimatedDeliveryDays})
-                              {standardDeliveryFee > 0 && freeShippingThreshold > 0 && !qualifiesForFreeShipping
-                                ? ` · Free over Rs ${freeShippingThreshold.toLocaleString('en-PK')}`
-                                : ''}
                             </div>
+                            {standardDeliveryFee > 0 && freeShippingThreshold > 0 && !qualifiesForFreeShipping && (
+                              <div
+                                style={{
+                                  fontSize: 11,
+                                  fontWeight: 600,
+                                  color: '#15803d',
+                                  marginTop: 3,
+                                }}
+                              >
+                                Free shipping on orders over Rs {freeShippingThreshold.toLocaleString('en-PK')}
+                              </div>
+                            )}
                           </div>
                         </div>
                         <span className={styles.shippingPrice}>
