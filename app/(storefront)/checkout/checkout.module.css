@@ -607,7 +607,7 @@
 
 .completeOrderBtn {
   width: 100%;
-  background: #052263;
+  /* background: #052263; */
   color: #ffffff;
   border: none;
   padding: 16px 24px;

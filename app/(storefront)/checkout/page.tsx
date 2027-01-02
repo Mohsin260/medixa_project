@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, type FormEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Upload, CheckCircle2, FileText, Trash2, Pencil, X } from 'lucide-react';
-import { useCart } from '@/lib/cart';
+import { useCart, useCartStore } from '@/lib/cart';
 import {
   trackBeginCheckout,
   trackPaymentStep,
@@ -97,6 +97,15 @@ function submitHiddenForm(action: string, fields: Record<string, string>) {
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
+  const [cartHydrated, setCartHydrated] = useState(false);
+
+  useEffect(() => {
+    setCartHydrated(useCartStore.persist.hasHydrated());
+    const unsub = useCartStore.persist.onFinishHydration(() => {
+      setCartHydrated(true);
+    });
+    return () => unsub();
+  }, []);
 
   // Payment states: 'BANK_DEPOSIT' (default on medixa.pk) | 'COD' | 'JAZZCASH'
   const [paymentMethod, setPaymentMethod] = useState<'BANK_DEPOSIT' | 'COD' | 'JAZZCASH'>('BANK_DEPOSIT');
@@ -939,6 +948,86 @@ export default function CheckoutPage() {
               Sign In to Continue
             </Link>
           )}
+        </main>
+      </div>
+    );
+  }
+
+  if (!placed && cartHydrated && items.length === 0) {
+    return (
+      <div className={styles.checkoutWrapper}>
+        <header className={styles.checkoutHeader}>
+          <div className={styles.headerInner}>
+            <Link href="/" className={styles.logoLink} title="Navigate to Medixa Online Store">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://cdn.shopify.com/s/files/1/0632/1052/0675/files/Med-04_x320.png?v=1787402987"
+                alt="Medixa Pakistan"
+                className={styles.logoImg}
+              />
+              <span className={styles.logoText}>Medixa Checkout</span>
+            </Link>
+          </div>
+        </header>
+        <main
+          style={{
+            maxWidth: 460,
+            margin: '60px auto',
+            padding: '36px 24px',
+            background: '#ffffff',
+            border: '1px solid #e5e7eb',
+            borderRadius: 14,
+            textAlign: 'center',
+          }}
+        >
+          <div
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: '50%',
+              background: '#eef1f8',
+              color: '#021F61',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 22,
+              marginBottom: 14,
+            }}
+          >
+            <i className="fa fa-shopping-bag" aria-hidden="true" />
+          </div>
+          <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 700, color: '#111827' }}>
+            Your cart is empty
+          </h2>
+          <p style={{ margin: '0 0 22px', fontSize: 13, color: '#4b5563', lineHeight: 1.5 }}>
+            Please add a product to your cart before proceeding to checkout.
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+            <Link
+              href="/shop"
+              className={styles.completeOrderBtn}
+              style={{ display: 'inline-flex', width: 'auto', padding: '11px 22px', textDecoration: 'none' }}
+            >
+              Browse Products
+            </Link>
+            <Link
+              href="/"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '11px 20px',
+                borderRadius: 8,
+                border: '1px solid #d1d5db',
+                // color: '#374151',
+                fontSize: 14,
+                fontWeight: 600,
+                textDecoration: 'none',
+                background: '#f9fafb',
+              }}
+            >
+              Back to Home
+            </Link>
+          </div>
         </main>
       </div>
     );
